@@ -1,5 +1,7 @@
 # Catastro GPS MCP server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-thehiddenpandadev-catastro-gps-mcp-04af4292/badge.svg)](https://www.tensorblock.co/mcp/servers/github-thehiddenpandadev-catastro-gps-mcp-04af4292)
+
 <!-- mcp-name: com.parcelgps/catastro-gps -->
 
 Official cadastral parcels for AI agents from the **full cadastre of 28 European countries (including the Basque Country and Navarre foral cadastres)**, with one API key, by cadastral reference and by coordinates. Partial coverage in the United Kingdom (Scotland only, by coordinates). Every parcel names its official source and licence in `source`.
