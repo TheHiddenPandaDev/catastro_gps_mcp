@@ -25,22 +25,27 @@ mcp/
     client/
       catastrogps-api.ts       → Cliente HTTP hacia el backend Go
     tools/
-      get-parcel.ts            → Tool: parcela por referencia o coordenadas (31 códigos)
-      search-address.ts        → Tool: dirección en texto libre → candidatos (ES + 26 países)
+      get-parcel.ts            → Tool: parcela por referencia o coordenadas
+      search-address.ts        → Tool: dirección en texto libre → candidatos
       get-units.ts             → Tool: unidades/viviendas de una finca (ES/PV/NA), paginado
       resolve-reference.ts     → Tool: clasifica un texto (referencia/coordenadas/topónimo), gratis
       get-boundaries.ts        → Tool: geometría (GeoJSON / anillo), centroide, área
-      get-solar.ts             → Tool: potencial solar (ES/PV/NA/PT/FR/IT/DE)
-      get-agriculture.ts       → Tool: datos agrícolas (ES/PV/NA/PT/FR/IT/DE)
-      get-market.ts            → Tool: mercado agregado (cifras solo FR/IT/DE-NRW)
-      get-score.ts             → Tool: score 0-100 + factores cualitativos
+      get-solar.ts             → Tool: potencial solar (todos los países con referencia)
+      get-agriculture.ts       → Tool: datos agrícolas (ES/PV/NA/PT/FR/IT/DE/AT/NL/CZ/PL)
+      get-market.ts            → Tool: precio del suelo rústico de España, agregado (plan Developer)
+      get-score.ts             → Tool: score 0-100 + factores cualitativos (todos los países con referencia)
       get-value-history.ts     → Tool: instantáneas de superficie/uso (ES/PV/NA/PT/FR/IT/DE/AT)
       compare-parcels.ts       → Tool: 2-3 parcelas (ES/PT/FR/IT/DE)
       get-parcel-subparcels.ts → Tool: subparcelas/cultivos (ES/forales/AT/EE/GR), de pago
       get-crop-catalog.ts      → Tool: catálogo de códigos de cultivo, gratis
       get-neighbors.ts         → Tool: parcelas colindantes
       list-provinces.ts / list-municipalities.ts / list-streets.ts → Tools: callejero del Catastro común
-      shared.ts                → Errores y utilidades compartidas
+      get-land-value.ts / get-nearby-sales.ts → Tools del plan Developer: valor oficial del suelo, ventas (solo totales)
+      get-buildings.ts / get-planning.ts / get-energy-certificates.ts / get-past-weather.ts / get-electricity-grid.ts /
+        get-eudr-plot.ts / get-parcel-companies.ts → Tools del plan Startup sobre una parcela
+      search-parcels.ts / search-fields.ts / search-area.ts → Tools del plan Startup que buscan
+      place.ts                 → Entradas comunes de lugar: parcela o punto con país, rectángulo, y sus errores
+      shared.ts                → Errores, cuota, créditos (`notice`, `attribution`, `sources`) y recorte de listas
     version.ts                 → Versión única (package.json, server.json, manifest.json, smithery.yaml la repiten; un test lo vigila)
     types/
       index.ts                 → Tipos TypeScript
@@ -64,23 +69,23 @@ mcp/
 | Cliente HTTP | Fetch nativo |
 | Auth | Hacia el backend: `X-API-Key`. Remoto: `Authorization: Bearer`, `X-API-Key` o `?api_key=` |
 
-## Tools disponibles (2.2.2)
+## Tools disponibles (2.3.0)
 
 Desde 2.0.0 todo va contra la API v1 en inglés (`/v1/...`); las rutas `/api/...` siguen vivas para la web/app pero están deprecadas para clientes de API.
 
 | Tool | Endpoint backend | Países |
 |------|------------------|--------|
-| `get_parcel` | `GET /v1/parcels/:ref` · `GET /v1/search/coordinates` | 31 códigos (`wiredCountries`); UK y HR solo coordenadas |
-| `search_address` | `GET /v1/search/address/candidates?q=&country=&limit=` | ES (con PV/NA) + 26 países del enum de la OpenAPI; SE/HR → `CNV_COVERAGE` |
+| `get_parcel` | `GET /v1/parcels/:ref` · `GET /v1/search/coordinates` | Todos los de `wiredCountries`; UK solo coordenadas |
+| `search_address` | `GET /v1/search/address/candidates?q=&country=&limit=` | ES (con PV/NA) y los países del enum de la OpenAPI; SE/HR → `CNV_COVERAGE` |
 | `get_units` | `GET /v1/parcels/:ref/units?country=&cursor=` | ES, PV, NA. Cobra una unidad por unidad servida |
 | `resolve_reference` | `GET /v1/resolve?q=&hint=` | Todos; sin auth, no gasta cuota |
-| `get_boundaries` | `GET /v1/parcels/:ref/polygon` | 30 (todos menos UK) |
-| `get_solar_potential` | `GET /v1/parcels/:ref/solar` | ES, PV, NA, PT, FR, IT, DE |
+| `get_boundaries` | `GET /v1/parcels/:ref/polygon` | Todos menos UK |
+| `get_solar_potential` | `GET /v1/parcels/:ref/solar` | Todos menos UK |
 | `get_terrain` | `GET /v1/parcels/:ref/terrain?lat=&lng=` | Todos los de referencia menos HR; fuera de los 7, `lat`/`lng` obligatorios. Incluye `climate` (ERA5-Land) |
 | `get_ground_motion` | `GET /v1/parcels/:ref/ground-motion?lat=&lng=` | Igual que terrain (el backend usa `terrainLocation` en los dos) |
-| `get_agriculture` | `GET /v1/parcels/:ref/agriculture` | ES, PV, NA, PT, FR, IT, DE |
-| `get_market_data` | `GET /v1/parcels/:ref/market` | Solo planes de pago (free → `403 KEY_PLAN_001`, no cobra) y solo suelo rústico de ES/PV/NA (se admiten casetas, almacenes agrarios, balsas, invernaderos: ≤10 % de la parcela y ≤1.000 m²; `price_note`: no valora construcciones): `crop_prices` + `zone_prices.rural`. Vivienda, nave industrial, uso no agrario, rústico sin precio u otro país → `422 MKT_001`, no cobra. Nunca cifras urbanas. La descripción no nombra fuentes |
-| `get_investment_score` | `GET /v1/parcels/:ref/score` | ES, PV, NA, PT, FR, IT, DE |
+| `get_agriculture` | `GET /v1/parcels/:ref/agriculture` | ES, PV, NA, PT, FR, IT, DE, AT, NL, CZ, PL |
+| `get_market_data` | `GET /v1/parcels/:ref/market` | Desde Developer (free → `403 KEY_PLAN_001`, no cobra) y solo suelo rústico de ES/PV/NA, tenga lo que tenga construido (`price_note`: no valora construcciones): `crop_prices` + `zone_prices.rural`. Parcela urbana, rústico sin precio u otro país → `422 MKT_001`, no cobra. Nunca cifras urbanas. La descripción no nombra fuentes |
+| `get_investment_score` | `GET /v1/parcels/:ref/score` | Todos menos UK. `availableComponents` decide qué factor es `not_available`; `risk` se da la vuelta (cantidad de riesgo: `low` es bueno); nunca los pesos |
 | `get_value_history` | `GET /v1/parcels/:ref/value-history` (solo planes de pago) | ES, PV, NA, PT, FR, IT, DE, AT (donde `GetByRefcat` graba) |
 | `compare_parcels` | `POST /v1/parcels/compare` `{parcels:[{reference,country}]}` | ES, PT, FR, IT, DE (PV/NA caen al Catastro común y fallan) |
 | `get_parcel_subparcels` | `GET /v1/parcels/:ref/subparcels?country=&lang=` | ES (con forales), AT, DE, CZ, NL, FR, PT, SE, CH, FI, BE, IE, SI, EE, GR. De pago (0 si no hay); `503 SUB_001` no cobra |
@@ -89,15 +94,33 @@ Desde 2.0.0 todo va contra la API v1 en inglés (`/v1/...`); las rutas `/api/...
 | `get_neighbors` | `GET /v1/parcels/:ref/neighbors?country=` | ES (catastro); resto desde copia propia (`supported:false` gratis) |
 | `list_provinces` / `list_municipalities` / `list_streets` | `GET /v1/locations/{provinces,municipalities?region=,streets?region=&municipality=&name=}` | España común |
 
+Nuevas en 2.3.0. Con un plan menor responden `403 KEY_PLAN_001` sin cobrar: se pasa la frase de la API tal cual y no se
+reintenta. Las cuatro que admiten punto van por `/v1/search/...` y piden `country`.
+
+| Tool | Endpoint backend | Países | Plan | Unidades |
+|------|------------------|--------|------|----------|
+| `get_land_value` | `GET /v1/parcels/:ref/land-value` · `/v1/search/land-value` | DE (nueve Länder); media del suelo agrario en el resto menos CH, CY, IS, LI, UK | Developer | 1 |
+| `get_nearby_sales` | `GET /v1/parcels/:ref/sales` · `/v1/search/sales` (con `limit=1`) | FR, LV, PL. Solo totales: ni una venta suelta, y sin precio los grupos de menos de 5 ventas | Developer | 1 |
+| `get_buildings` | `GET /v1/parcels/:ref/buildings` | Todos menos UK. Máximo 20 edificios; `from_open_maps` dice qué valores salen de mapas abiertos | Startup | 1 |
+| `get_planning` | `GET /v1/parcels/:ref/planning` · `/v1/search/planning` | ES, PV, NA, FR, BE, NL, LU, IE, DK, EE, LT, AT, CY; en parte DE, IT, CZ, FI, LV. Máximo 10 zonas | Startup | 1 |
+| `get_energy_certificates` | `GET /v1/parcels/:ref/energy` | ES, PV, NA, FR, LV, IT (Piamonte). Máximo 10 certificados | Startup | 1 |
+| `get_past_weather` | `GET /v1/parcels/:ref/weather` · `/v1/search/weather` | Todos; UK solo por punto. `measured` (estación oficial) y `estimated` (modelo) siempre separados | Startup | 1 |
+| `get_electricity_grid` | `GET /v1/parcels/:ref/grid` | Todos menos UK; capacidad libre en ES y DK | Startup | 1 |
+| `get_eudr_plot` | `GET /v1/parcels/:ref/eudr` | Todos menos UK; `country` obligatorio porque se escribe en el fichero. El fichero va si tiene 100 puntos o menos, o con `full_geolocation` | Startup | 5 |
+| `search_parcels` | `GET /v1/search/parcels/count` y después `/v1/search/parcels` | ES sin PV ni NA | Startup | 1 + 5 por parcela |
+| `search_fields` | `GET /v1/search/fields` | Los de `FIELD_COUNTRIES` | Startup | 1 por recinto |
+| `search_area` | `GET /v1/search/area` (con `geometry=none`) | Los de `AREA_COUNTRIES` | Startup | 1 por parcela |
+| `get_parcel_companies` | `GET /v1/parcels/:ref/companies?country=FR` | FR | Startup | 1 |
+
+Sin tool a propósito: lotes (`/v1/batch`) y mapas (`/v1/tiles`), que son para programas y no para una conversación.
+
 Cuota: el cliente lee de cada respuesta `X-Quota-*` (mensual), `X-Quota-Overage`/`-Balance`/`-Overage-Unit-Price`/
 `-Overage-Remaining` (saldo prepagado), `X-RateLimit-*` (ráfaga por minuto) y `X-Quota-Finca-Cap*` (tope por finca en
 `/units`), y cada tool devuelve un objeto `quota` de ESA respuesta (no del `lastQuota` compartido). Sin saldo la API
 responde `429 KEY_AUTH_004`; no existe 402.
 
-Las siete rutas de enriquecimiento van por `RegisterApiProRoutes` (`apiKeyMiddleware,
-optionalAuthMiddleware, proOrApiKey`): entran con API key de organización (consume cuota, también
-en los "no encontrado") o con JWT Pro. Desde el backend de sep-2026; antes `market`, `score`,
-`value-history` y `compare` iban por `RegisterProRoutes` y con API key daban 401.
+Qué plan abre cada función lo decide la API (`x-plan-matrix` del contrato). El MCP no lleva la tabla en el código: solo
+dice el plan en la descripción de cada tool, con `fromPlan()`.
 
 Coordenadas: siempre `GET /v1/search/coordinates`. El `POST` antiguo solo despacha 8 países y
 manda el resto a España.
@@ -106,17 +129,20 @@ manda el resto a España.
 
 Espejo de `wiredCountries` en `backend/internal/conversion/infrastructure/http/resolve_controller.go`
 (`tests/types.test.ts` lo compara). Si cambia allí, cambia en `src/types/index.ts` y en la tabla
-del README.
+del README. Cada función nueva tiene su lista (`PLANNING_COUNTRIES`, `FIELD_COUNTRIES`…), copiada del enum `country` del
+contrato.
+
+Cifra pública: «official cadastre of 28 European countries, and partial in Scotland». Ninguna otra.
 
 ## Pricing MCP
 
 | Plan | Precio | Llamadas/mes |
 |------|--------|-------------|
-| Free | 0€ | 100 |
+| Free | 0€ | 25 |
 | Developer | 19€ | 5.000 |
 | Startup | 49€ | 15.000 |
 | Growth | 99€ | 50.000 |
-| Enterprise | Custom | Ilimitado |
+| Enterprise | A medida | A medida |
 
 ## Reglas
 
@@ -126,6 +152,11 @@ del README.
 - Validar inputs de cada tool antes de llamar al backend
 - Score devuelto como factores cualitativos, nunca como fórmula numérica
 - Datos de mercado siempre agregados, nunca precios individuales
+- Respuestas cortas: las listas se recortan con `firstOf()` y se dice cuántas entradas faltan (`..._left_out`)
+- `notice`, `attribution` y `sources` van siempre con los datos (`credits()`)
+- Las entradas de una tool nueva van en `z.object({...}).strict()`: un argumento que no existe se rechaza, porque
+  ignorarlo gasta unidades en algo que nadie pidió. Cada esquema se crea de nuevo (`latitudeInput()`, `boxInput()`): una
+  instancia de zod reutilizada sale como `$ref` y algunos clientes no la entienden
 - Rate limiting por API key — respetar límites del plan
 - Logs estructurados con contexto (tool, refcat, país)
 - Tests para cada tool con mocks del cliente HTTP

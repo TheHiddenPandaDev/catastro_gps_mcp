@@ -1,5 +1,23 @@
 # Publicar el MCP y los SDKs — checklist para Dani
 
+## Versión 2.3.0 (sin publicar): doce herramientas nuevas
+
+Edificios, planeamiento, certificado energético, tiempo de un día, red eléctrica, EUDR, valor oficial del suelo, ventas
+cercanas, empresas de una parcela francesa y tres búsquedas (parcelas por filtros, recintos por cultivo, parcelas dentro
+de un área). Incluye lo de 2.2.3, que no llegó a npm ni al registro.
+
+**Primero la API.** Estas rutas no existen en producción hasta que salga la entrega conjunta: el MCP no se publica antes.
+Orden: API en producción y comprobada → `catastrogps@2.6.0` (npm y PyPI) y tag `go/v2.6.0` → `parcelgps@2.6.0` →
+`catastro-gps-mcp@2.3.0` en npm → `mcp-publisher login dns …`, `mcp-publisher validate` y `mcp-publisher publish` →
+`flyctl deploy --remote-only` del servidor remoto.
+
+Al publicar:
+
+- Poner la fecha en `CHANGELOG.md` (`2.3.0 (unreleased)`).
+- El tiempo de espera por defecto pasa de 20 a 30 segundos. Quien lo tenga escrito en su configuración no nota nada.
+- Glama relee GitHub, pero la ficha y el conector «Parcel GPS» se rellenaron a mano con la cifra vieja de países: hay que
+  dejarlos en «28 European countries, and partial in Scotland».
+
 ## Versión 2.2.3 (18-nov-2026): Suecia completa, cifra pública 28
 
 Suecia pasa a catastro completo (Lantmäteriet). Textos: «28 European countries», parcial solo Escocia. Remoto desplegado
@@ -21,7 +39,7 @@ borra `build/` antes de compilar. npm pidió confirmación en el navegador (`--a
   **Publicada el 26-oct**: el registro va en 2.2.1, así que la próxima versión del MCP (npm + registro) tiene que ser
   2.2.2 o superior.
   PulseMCP (altas en pausa desde 3-sep) y los conectores de Glama lo recogen del registro.
-- **Glama**: ficha `TheHiddenPandaDev/catastro_gps_mcp` corregida (29 países, URL online) y conector «Parcel GPS» enviado a
+- **Glama**: ficha `TheHiddenPandaDev/catastro_gps_mcp` corregida (cobertura y URL online) y conector «Parcel GPS» enviado a
   revisión en glama.ai/mcp/connectors. Sin clave el servidor responde `initialize` y `tools/list`, que es lo que mira su
   comprobación de salud.
 - **Smithery**: no acepta altas ni cambios desde oct-2026 («Updating servers has been removed»); su pasarela cierra el

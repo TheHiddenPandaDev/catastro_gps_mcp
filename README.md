@@ -4,12 +4,15 @@
 
 Official cadastral parcels for AI agents from the **full cadastre of 28 European countries (including the Basque Country and Navarre foral cadastres)**, with one API key, by cadastral reference and by coordinates. Partial coverage in the United Kingdom (Scotland only, by coordinates). Every parcel names its official source and licence in `source`.
 
-Ask your agent for a parcel by its cadastral reference, by a point on the map or by a postal address. It gets back the reference, location, area, land use and the parcel outline; it can list every dwelling of a Spanish building, read relief, protected areas, climate normals and satellite ground motion, estimate solar and agricultural potential, read aggregated market prices, and score and compare parcels.
+Ask your agent for a parcel by its cadastral reference, by a point on the map or by a postal address. It gets back the reference, location, area, land use and the parcel outline; it can list every dwelling of a Spanish building, read relief, protected areas, climate normals and satellite ground motion, estimate solar and agricultural potential, and score and compare parcels.
+
+With a paid plan it also reads the buildings on a parcel, what may be built there, its energy certificates, the weather of any past day, the electricity grid around it, its official land value and what nearby properties sold for. It checks a plot for the EU Deforestation Regulation, finds Spanish parcels by filters, fields by crop and every parcel inside an area, and tells which companies hold a French parcel.
 
 - **28 full cadastres plus Scotland, one call shape.** `ES`, `PT`, `FR`, `IT`, `DE`, `PL`, `NL`, `CH`... and the two Spanish foral cadastres (`PV`, `NA`) that the central Catastro does not serve.
 - **The country is optional.** It is detected from the reference format or from the point. When bare digits fit several countries the API says so (`CNV_AMBIGUOUS`) and `resolve_reference` tells you which ones, for free.
-- **Address search in 27 countries.** `"Calle Gran Via 31, Madrid"`, `"8 boulevard du Port, Amiens"` or `"Damrak 1, 1012 LG Amsterdam"` become ranked parcels.
+- **Postal addresses too.** `"Calle Gran Via 31, Madrid"`, `"8 boulevard du Port, Amiens"` or `"Damrak 1, 1012 LG Amsterdam"` become ranked parcels.
 - **Buildings, not only plots.** `get_units` lists every dwelling, shop and garage of a Spanish building with floor, door, area and participation coefficient.
+- **Short answers.** Long lists are cut, and the answer says how many entries were left out.
 - **Your quota in every answer.** Each result carries the monthly quota left, the prepaid balance and the per-minute headroom.
 - **Free tier for good.** 25 calls a month at no cost, no card. Failed lookups are not charged.
 
@@ -76,9 +79,11 @@ Use the same `npx -y catastro-gps-mcp` command with `CATASTROGPS_API_KEY` in the
 
 ## Tools
 
+### In every plan
+
 | Tool | What it does | Countries |
 |------|--------------|-----------|
-| `get_parcel` | Parcel by cadastral reference **or** WGS84 coordinates: reference, location, address, municipality, area, land use, outline, number of crop subparcels and a crop summary (`lang` for crop names) | All 29 countries, Basque Country and Navarre included (UK: Scotland, coordinates only) |
+| `get_parcel` | Parcel by cadastral reference **or** WGS84 coordinates: reference, location, address, municipality, area, land use, outline, number of crop subparcels and a crop summary (`lang` for crop names) | All 28, Basque Country and Navarre included, and Scotland by coordinates |
 | `search_address` | Postal address in free text to ranked parcels, with confidence and whether the number and municipality match | ES (with PV and NA entrances) and FR, IT, DE, AT, NL, BE, PL, CH, CZ, DK, NO, FI, EE, LV, LT, SI, SK, BG, GR, CY, LU, LI, IS, IE, UK, PT |
 | `get_units` | Every unit (dwelling, shop, garage, storage) of a Spanish building: stair, floor, door, use, area, participation, year. Paginated, 200 per page | ES, PV, NA |
 | `resolve_reference` | Free, no quota: is this text a reference, coordinates or a place name, and of which country | All |
@@ -87,28 +92,56 @@ Use the same `npx -y catastro-gps-mcp` command with `CATASTROGPS_API_KEY` in the
 | `get_crop_catalog` | Free, no quota: every crop code with its name in the chosen language and its land-use class | All crop catalogues |
 | `get_neighbors` | Parcels that touch or surround the parcel (up to 60) with reference and centre point | ES from the cadastre; elsewhere from our own copy (`supported: false` when not) |
 | `list_provinces`, `list_municipalities`, `list_streets` | Spanish cadastre provinces, municipalities (with INE code) and streets of a municipality | ES (common territory) |
-| `get_boundaries` | Parcel outline as GeoJSON / `[lat, lng]` ring, centroid and area | 30 codes (all but UK) |
+| `get_boundaries` | Parcel outline as GeoJSON / `[lat, lng]` ring, centroid and area | Every country by reference |
 | `get_terrain` | Relief over the parcel outline (Copernicus DEM GLO-30), Natura 2000 / protected areas (EEA) and ERA5-Land climate normals with the recent change | Every reference country but HR; outside ES, PV, NA, PT, FR, IT, DE pass `latitude`/`longitude` |
 | `get_ground_motion` | Ground motion measured by satellite (Copernicus EGMS, 2020-2024): subsidence or uplift in mm/year, fastest-sinking cell, east-west motion, yearly displacement; says so when there are no radar reflectors | Same as `get_terrain` |
-| `get_solar_potential` | PVGIS photovoltaic estimate: kWp, kWh/year, savings, payback, CO2, tilt | ES, PV, NA, PT, FR, IT, DE |
-| `get_agriculture` | Land use, main crop, NDVI and a reference crop price (SIGPAC detail in Spain) | ES, PV, NA, PT, FR, IT, DE |
-| `get_market_data` | Rural land prices, paid API plans only. Never individual sales or housing figures | ES, PV, NA: rural parcels only, small agricultural buildings allowed (`crop_prices`, `zone_prices.rural`); anything else answers `MKT_001`, not charged |
-| `get_investment_score` | Score 0-100 with a rating and qualitative factor levels (high / medium / low / not available) | ES, PV, NA, PT, FR, IT, DE |
-| `get_value_history` | Area and land-use snapshots of the parcel over time | ES, PV, NA, PT, FR, IT, DE, AT |
+| `get_solar_potential` | Photovoltaic estimate: installation of the figures and largest one that fits, roof or ground, kWh/year, savings, payback, CO2, tilt | Every country by reference |
+| `get_agriculture` | Land use, main crop, NDVI and nitrate vulnerable zone (SIGPAC detail in Spain); a reference crop price with a paid plan | ES, PV, NA, PT, FR, IT, DE, AT, NL, CZ, PL |
+| `get_investment_score` | Score 0-100 with a rating and qualitative factor levels (high / medium / low / not available) | Every country by reference |
 | `compare_parcels` | Two or three parcels side by side: location, solar, agriculture, score | ES, PT, FR, IT, DE (not PV or NA) |
+
+### From the Developer or the Startup plan
+
+With a lower plan these tools answer `KEY_PLAN_001` with the plan they need, and nothing is charged.
+
+| Tool | What it does | Countries | Plan | Units |
+|------|--------------|-----------|------|-------|
+| `get_market_data` | Price of rural land: by crop and by province. Never individual sales or housing figures | ES, PV, NA | Developer | 1 |
+| `get_value_history` | Area and land-use snapshots of the parcel over time | ES, PV, NA, PT, FR, IT, DE, AT | Developer | 1 |
+| `get_land_value` | Official land value per m² of each price zone the parcel touches (Germany), or average price and rent of farmland in the region (the other countries) | DE in nine states; farmland in the other countries, except CH, CY, IS, LI and UK | Developer | 1 |
+| `get_nearby_sales` | What properties sold for around a parcel or a point: medians and quartiles by kind of property and year. Totals only, never a single sale | FR, LV, PL | Developer | 1 |
+| `get_buildings` | Buildings on the parcel: use, height, floors, year, dwellings, floor area, and which ones are not in the register | Every country by reference | Startup | 1 |
+| `get_planning` | Planning zones the parcel touches, with the share in each one, the class of the land, the plan and its official document. Building limits where they are published as data | ES, PV, NA, FR, BE, NL, LU, IE, DK, EE, LT, AT, CY; in part DE, IT, CZ, FI and LV | Startup | 1 |
+| `get_energy_certificates` | Energy certificates of a parcel, a building or a dwelling: letters, consumption, emissions, dates | ES (12 regions), PV, NA, FR since July 2021, LV since 2013, IT (Piedmont) | Startup | 1 |
+| `get_past_weather` | Rain, strongest gust, temperatures and snow of a finished day or a period of up to 31 days, as the closest official stations measured them, and a model estimate apart | Every country, and Scotland by point. Measured in AT, BE, CH, CZ, DE, DK, EE, FI, FR, IS, LI, LU, LV, NL, NO, SE and Catalonia; estimated in the rest | Startup | 1 |
+| `get_electricity_grid` | Nearest substations and power lines, whether a line crosses the parcel, and the nearest substation with free capacity | Every country by reference; free capacity in ES and DK | Startup | 1 |
+| `get_eudr_plot` | Plot for the EU Deforestation Regulation: geolocation file and trees lost since 2021 | Every country by reference | Startup | 5 |
+| `search_parcels` | Spanish parcels by use, year, dwellings, floors, areas, pool or crop, in a province, a municipality, a postcode or a circle | ES (not PV or NA) | Startup | 1 for the count + 5 per parcel listed |
+| `search_fields` | Fields where farmers declared a crop, around a point or in a rectangle, with the total area of each crop | AT, BE, BG, CZ, DE (six states), DK, ES with PV and NA, FI, FR, IE, LV, NL, PL, PT, SE, SI, SK | Startup | 1 per field listed |
+| `search_area` | Every parcel inside a circle, a rectangle or a polygon of up to 10 km², and how much of it lies inside | ES with PV and NA, FR, IT, PT, IE, AT, HR, LV, DE (North Rhine-Westphalia, Brandenburg) | Startup | 1 per parcel listed |
+| `get_parcel_companies` | Companies and public bodies with a right on a French parcel, with their SIREN. Never people | FR | Startup | 1 |
+
+"Every country by reference" means the 28 countries with a full cadastre. In Scotland a parcel is found by coordinates only.
 
 ## Quota, prepaid balance and limits
 
 - Only successful answers with data spend quota: a not found, a validation error, `CNV_COVERAGE`, `CNV_AMBIGUOUS`, a 5xx and an answer without data (`available: false`) are free. `resolve_reference` and `get_crop_catalog` never spend; `get_parcel_subparcels` and `get_parcel_sigpac` are free when the parcel has none.
-- Each successful call costs 1 unit, except `get_units` (one unit per unit served in the page, minimum 1) and `compare_parcels` (one per parcel found).
+- Each successful call costs 1 unit, except `get_units` (one unit per unit served in the page, minimum 1), `compare_parcels` (one per parcel found), `get_eudr_plot` (5) and the three searches (see the table: `limit` sets how much they may spend, and `units_spent` says what they spent).
+- `get_buildings`, `get_planning`, `get_energy_certificates`, `get_past_weather`, `get_land_value`, `get_nearby_sales`, `get_parcel_companies`, `search_fields` and `search_area` are free when they find nothing.
 - Every result carries a `quota` object read from that same response: `remaining`, `limit`, `resets_at`, `plan`, and when they apply `prepaid_overage`, `prepaid_balance_eur`, `overage_units_left`, `per_minute_remaining`, and on `get_units` with a contract per-finca cap `finca_cap` / `finca_cap_used`.
 - When the monthly quota runs out the API does not cut you off if you have prepaid balance: each extra unit is paid from it (top up at [parcelgps.com/app/developer](https://parcelgps.com/app/developer)). With the quota used up and no balance the call fails with `KEY_AUTH_004` (HTTP 429, never 402) and the error says whether to top up or upgrade, and when the quota resets.
 - A separate per-minute limit depends on the plan (Free 10, Developer 60, Startup 120, Growth 300 calls per minute; a global per-IP guard also applies). Going over it answers `KEY_RATE_002` with the seconds to wait.
 
-### What the market, score and history tools can and cannot tell
+### What the tools can and cannot tell
 
-- **`get_market_data`** is for paid API plans only (a Free-plan key gets `KEY_PLAN_001`, not charged) and only prices rural land: agricultural parcels in Spain (Basque Country and Navarre included), small agricultural buildings (sheds, farm stores, ponds, greenhouses) allowed; the figure is the land price, buildings are not valued. It returns `crop_prices` (price per hectare for each crop group of the parcel, with the number of sales behind it) and `zone_prices.rural` (the province farmland price per hectare). Housing, industrial or any other non-agricultural property is not supported and answers `MKT_001` with nothing charged; so does rural land without a price and any other country.
-- **`get_investment_score`** combines what the API can gather for the parcel: solar potential and agricultural use everywhere it answers, market prices only in France, Italy and Germany (NRW). Accessibility and risk are not computed yet and come back as `not_available`, so the score is relative to the factors that were available. You get the score, the rating and qualitative factor levels, never the weights.
+- **`get_market_data`** only prices rural land in Spain (Basque Country and Navarre included): any rural parcel, whatever is built on it. The figure is the price of the land; the buildings are not valued. It returns `crop_prices` (price per hectare for each crop group of the parcel, with the number of sales behind it) and `zone_prices.rural` (the province farmland price per hectare). An urban parcel, rural land without a price and any other country answer `MKT_001` with nothing charged.
+- **`get_nearby_sales`** gives totals only: how many sales, the median and the quartiles. It never lists a sale or an address, and a group with fewer than 5 sales comes without prices.
+- **`get_land_value`** in Germany is the value of a standard plot of the zone without buildings: a parcel that differs from it is worth more or less. In the other countries it is an average of the region, not the price of that parcel.
+- **`get_planning`** is information: only the municipality can certify what may be built.
+- **`get_energy_certificates`** reads the open registers: a dwelling without a certificate here may still have one.
+- **`get_past_weather`** keeps two blocks apart. `measured` comes from official stations, with their name and distance. `estimated` comes from a model with cells of about 50 km: it is never a measurement, and its wind is an hourly mean, not a gust. Neither of them is an official certificate.
+- **`get_eudr_plot`** is a satellite screening to help with the due diligence. The operator signs the statement and answers for it.
+- **`get_investment_score`** looks at natural hazards, farming, nearby services, solar power and recent sales, each where there is official data for it. You get the score, the rating and qualitative factor levels, never the weights. `risk` says how much risk there is, so `low` is good.
 - **`get_value_history`** starts the first time anyone looks the parcel up through Catastro GPS (at most one snapshot every 30 days). A parcel nobody has queried returns an empty list. It records area and land use; the official cadastral value is not recorded yet, so `cadastral_value_eur` is always `null` and `change_pct` is the change in area.
 - **`compare_parcels`** fills area, land use and municipality only for Spanish parcels; for Portugal, France, Italy and Germany it returns the location, solar, agriculture and score. It does not include market prices. A parcel that is not found comes back with an error and the others are still compared.
 
@@ -145,6 +178,10 @@ Hungary, Romania and the rest of Europe are not covered: a reference or point th
 
 Official registry documents (Spanish *nota simple*, Italian *visura*, Portuguese *certidão permanente* and others) can be ordered at [catastrogps.es](https://www.catastrogps.es). They are not exposed through the API or this server yet.
 
+## Showing the data
+
+The data keeps the licence of the register it comes from, so the answers bring an `attribution` with it and, where they apply, a `notice` and the `sources` with their licence. **Whoever shows the data shows its `attribution`**, and the `notice` where there is one. The notice of the French sales also says that they must not be indexed by search engines nor used to identify people.
+
 ## Examples
 
 Ask your agent:
@@ -163,7 +200,21 @@ Ask your agent:
 
 > Compare these three parcels in Spain, France and Italy and tell me which has the best investment score.
 
-> What do land prices look like around the French parcel 75056000AB0001?
+> What buildings stand on the Dutch parcel ZDK00-A-2605, and from which year are they?
+
+> What have houses sold for around the French parcel 33529000CO0004 since 2023?
+
+> How strong was the wind at the parcel 12050102300744 in Potsdam on 3 July 2025?
+
+> Which is the nearest substation to the parcel 50154A50100100, and does a power line cross it?
+
+> Has the plot 33529000CO0004 in France lost trees since 2021? Give me the file for the EUDR statement.
+
+> How many apartment buildings of more than 20 dwellings built before 1980 are there in Zaragoza? Show me the five largest.
+
+> Which vineyards of more than 2 hectares are there within 20 km of Logroño?
+
+> Which company or public body holds the French parcel 33529000CO0025?
 
 What a `get_parcel` call returns (shortened; values are illustrative):
 
@@ -183,6 +234,30 @@ What a `get_parcel` call returns (shortened; values are illustrative):
 }
 ```
 
+And a `get_past_weather` call for one day (shortened):
+
+```json
+{
+  "reference": "12050102300744",
+  "country": "DE",
+  "from": "2025-07-03",
+  "to": "2025-07-03",
+  "measured": {
+    "rain_mm": { "value": 0.5, "days_with_data": 1 },
+    "max_gust_kmh": { "value": 49.3, "date": "2025-07-03", "station": "Potsdam", "days_with_data": 1 },
+    "max_temperature_c": { "value": 26.1, "date": "2025-07-03", "station": "Potsdam", "days_with_data": 1 }
+  },
+  "estimated": {
+    "max_hourly_wind_kmh": { "value": 30, "date": "2025-07-03", "days_with_data": 1 }
+  },
+  "stations": [
+    { "name": "Potsdam", "distance_m": 2157, "altitude_m": 81, "measured": ["rain_mm", "max_gust_kmh", "max_temperature_c"] }
+  ],
+  "notice": "Measured values come from the closest official station that has each value...",
+  "attribution": "Source: Deutscher Wetterdienst · Estimates obtained from the NASA Langley Research Center POWER Project..."
+}
+```
+
 Every call goes to the English v1 REST API (`https://api.parcelgps.com/v1/...`), so nested blocks such as `agriculture`, `relief` or `ground_motion` use the same English camelCase field names as the [API docs](https://www.parcelgps.com/en/api/docs).
 
 Errors come back as a code plus a sentence the agent can act on, for example:
@@ -190,6 +265,7 @@ Errors come back as a code plus a sentence the agent can act on, for example:
 ```text
 CNV_COVERAGE: That reference or point is in a country that is not covered yet.
 SERVICE_UNAVAILABLE: The official cadastre for this country is not responding. Try again in a few minutes.
+KEY_PLAN_001: Electricity grid (substations, lines and free connection capacity) is available from the Startup plan. See https://parcelgps.com/developers#plans
 KEY_AUTH_004: Monthly quota used up and prepaid balance empty: top up at https://parcelgps.com/app/developer (or upgrade at https://www.parcelgps.com/developers).
 ```
 
@@ -212,7 +288,7 @@ Details and sign-up: [parcelgps.com/developers](https://www.parcelgps.com/develo
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `CATASTROGPS_API_KEY` | Yes | | Your API key |
-| `CATASTROGPS_TIMEOUT` | No | `20000` | Request timeout in ms. Official cadastres can be slow |
+| `CATASTROGPS_TIMEOUT` | No | `30000` | Request timeout in ms. Official cadastres can be slow |
 | `CATASTROGPS_API_URL` | No | `https://api.parcelgps.com` | API base URL |
 
 ## Development
