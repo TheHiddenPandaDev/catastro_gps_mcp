@@ -24,14 +24,23 @@ describe("MCP tools", () => {
       "compare_parcels",
       "get_agriculture",
       "get_boundaries",
+      "get_buildings",
       "get_crop_catalog",
+      "get_electricity_grid",
+      "get_energy_certificates",
+      "get_eudr_plot",
       "get_ground_motion",
       "get_investment_score",
+      "get_land_value",
       "get_market_data",
+      "get_nearby_sales",
       "get_neighbors",
       "get_parcel",
+      "get_parcel_companies",
       "get_parcel_sigpac",
       "get_parcel_subparcels",
+      "get_past_weather",
+      "get_planning",
       "get_solar_potential",
       "get_terrain",
       "get_units",
@@ -41,6 +50,9 @@ describe("MCP tools", () => {
       "list_streets",
       "resolve_reference",
       "search_address",
+      "search_area",
+      "search_fields",
+      "search_parcels",
     ]);
   });
 
@@ -400,8 +412,37 @@ describe("MCP tools", () => {
       });
     });
 
-    it("only accepts the countries the solar endpoint supports", async () => {
-      const result = await client.callTool({ name: "get_solar_potential", arguments: { reference: "R", country: "PL" } });
+    it("tells the installation of the figures apart from the largest one that fits", async () => {
+      fetchMock.mockResolvedValueOnce(jsonResponse({
+        success: true,
+        data: {
+          annualProductionKwh: 7200,
+          installableKw: 5,
+          potentialKw: 42.5,
+          mounting: "roof",
+          annualSavingsEur: 900,
+          paybackYears: 7.5,
+          co2AvoidedKg: 2100,
+          irradiationKwhM2: 5.1,
+          solarGrade: 8,
+          available: true,
+          status: "ok",
+          economics: { note: "Indicative figures." },
+        },
+      }));
+
+      const parcel = { reference: "R", country: "PL" };
+      const body = toolJson(await client.callTool({ name: "get_solar_potential", arguments: parcel }));
+
+      expect(lastRequest(fetchMock).url.searchParams.get("country")).toBe("PL");
+      expect(body).toMatchObject({
+        installable_kwp: 5, potential_kwp: 42.5, mounting: "roof", note: "Indicative figures.",
+      });
+    });
+
+    it("refuses Scotland, which has no references", async () => {
+      const scottish = { reference: "R", country: "UK" };
+      const result = await client.callTool({ name: "get_solar_potential", arguments: scottish });
 
       expect(result.isError).toBe(true);
       expect(fetchMock).not.toHaveBeenCalled();
@@ -418,6 +459,15 @@ describe("MCP tools", () => {
       const body = toolJson(await client.callTool({ name: "get_agriculture", arguments: { reference: "R", country: "ES" } }));
       expect(body.agriculture).toMatchObject({ landUse: "TA", mainCrop: "Cebada", ndvi: { cropHealth: "good" } });
       expect(lastRequest(fetchMock).url.pathname).toBe("/v1/parcels/R/agriculture");
+    });
+
+    it.each(["AT", "NL", "CZ", "PL"])("accepts %s", async (country) => {
+      fetchMock.mockResolvedValueOnce(jsonResponse({ success: true, data: { landUse: "TA" } }));
+
+      const result = await client.callTool({ name: "get_agriculture", arguments: { reference: "R", country } });
+
+      expect(result.isError).toBeUndefined();
+      expect(lastRequest(fetchMock).url.searchParams.get("country")).toBe(country);
     });
   });
 
@@ -461,20 +511,23 @@ describe("MCP tools", () => {
   });
 
   describe("get_investment_score", () => {
-    it("returns the score and qualitative factors, never the component numbers", async () => {
-      fetchMock.mockResolvedValueOnce(jsonResponse({
-        success: true,
-        data: {
-          score: 72.5,
-          rating: "good",
-          recommendation: "Good investment potential. Several indicators are favourable.",
-          components: { solar: 8.1, agriculture: 5.5, market: 2.3, accessibility: 0, risk: 0 },
-          riskFactors: ["No real-estate market data"],
-          opportunityFactors: ["Good solar irradiation"],
-        },
-      }));
+    const SCORE = {
+      score: 72.5,
+      rating: "good",
+      recommendation: "Good investment potential. Several indicators are favourable.",
+      components: { solar: 8.1, agriculture: 5.5, market: 2.3, accessibility: 0, risk: 0 },
+      availableComponents: { solar: true, agriculture: true, market: true, accessibility: false, risk: false },
+      riskFactors: ["No real-estate market data"],
+      opportunityFactors: ["Good solar irradiation"],
+    };
 
-      const result = await client.callTool({ name: "get_investment_score", arguments: { reference: "9872023VH5797S", country: "ES" } });
+    async function scoreOf(data: unknown, country = "ES") {
+      fetchMock.mockResolvedValueOnce(jsonResponse({ success: true, data }));
+      return client.callTool({ name: "get_investment_score", arguments: { reference: "9872023VH5797S", country } });
+    }
+
+    it("returns the score and qualitative factors, never the component numbers", async () => {
+      const result = await scoreOf(SCORE);
       const body = toolJson(result);
 
       expect(lastRequest(fetchMock).url.pathname).toBe("/v1/parcels/9872023VH5797S/score");
@@ -482,10 +535,50 @@ describe("MCP tools", () => {
         score: 72.5,
         rating: "good",
         factors: { solar: "high", agriculture: "medium", market: "low", accessibility: "not_available", risk: "not_available" },
+        capped_by_flood_risk: false,
         risk_factors: ["No real-estate market data"],
       });
       expect(toolText(result)).not.toContain("8.1");
-      expect(toolText(result)).not.toContain("components");
+      expect(toolText(result)).not.toContain("omponents");
+    });
+
+    it.each([
+      [10, "low"],
+      [5, "medium"],
+      [0, "high"],
+    ])("turns %d points of safety into a %s risk", async (points, risk) => {
+      const body = toolJson(await scoreOf({
+        ...SCORE,
+        components: { ...SCORE.components, risk: points },
+        availableComponents: { ...SCORE.availableComponents, risk: true },
+      }));
+
+      expect(body.factors).toMatchObject({ risk });
+    });
+
+    it("tells a factor with no points from one without data", async () => {
+      const body = toolJson(await scoreOf({
+        ...SCORE,
+        components: { ...SCORE.components, accessibility: 0 },
+        availableComponents: { ...SCORE.availableComponents, accessibility: true, market: false },
+      }));
+
+      expect(body.factors).toMatchObject({ accessibility: "low", market: "not_available" });
+    });
+
+    it("says when a flood zone holds the score down", async () => {
+      const body = toolJson(await scoreOf({ ...SCORE, cappedByFloodRisk: true }, "NL"));
+
+      expect(body.capped_by_flood_risk).toBe(true);
+      expect(lastRequest(fetchMock).url.searchParams.get("country")).toBe("NL");
+    });
+
+    it("describes the factors without their weights", async () => {
+      const { tools } = await client.listTools();
+      const { description } = tools.find((t) => t.name === "get_investment_score")!;
+
+      expect(description).toContain("never the formula");
+      expect(description).not.toMatch(/\d+ ?%|weight/i);
     });
   });
 
@@ -582,6 +675,25 @@ describe("MCP tools", () => {
       expect(result.isError).toBe(true);
       expect(fetchMock).not.toHaveBeenCalled();
     });
+  });
+
+  it("refuses in every new tool an argument that does not exist, instead of ignoring it", async () => {
+    const { tools } = await client.listTools();
+    const strict = tools.filter(({ description }) => description?.includes("From the "));
+
+    expect(strict).toHaveLength(12);
+    for (const { name } of strict) {
+      const result = await client.callTool({ name, arguments: { made_up: 1 } });
+      expect(result.isError).toBe(true);
+      expect(toolText(result)).toContain("made_up");
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("writes every schema in full, without references between arguments", async () => {
+    const { tools } = await client.listTools();
+
+    expect(JSON.stringify(tools)).not.toContain("$ref");
   });
 
   it("explains a rejected key on the reopened tools", async () => {

@@ -1,6 +1,17 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { CatastroGPSApiError } from "../src/client/catastrogps-api.js";
-import { compact, handleToolError, jsonResult, quotaSummary, sitePoint } from "../src/tools/shared.js";
+import { boxInput, cornersOf, onlyOne, placeFrom } from "../src/tools/place.js";
+import {
+  compact,
+  credits,
+  firstOf,
+  fromPlan,
+  handleToolError,
+  jsonResult,
+  notListed,
+  quotaSummary,
+  sitePoint,
+} from "../src/tools/shared.js";
 
 describe("handleToolError", () => {
   beforeEach(() => {
@@ -76,6 +87,17 @@ describe("handleToolError", () => {
     expect(result.content[0].text).toContain("Wait 12 seconds");
   });
 
+  it("passes on the sentence of a plan refusal as it comes, and nothing about the quota", () => {
+    const sentence = "Weather is available from the Startup plan. See https://parcelgps.com/developers#plans";
+    const quota = { resetsAt: "2027-01-01T00:00:00Z" };
+    const result = handleToolError(new CatastroGPSApiError("KEY_PLAN_001", sentence, 403, undefined, { quota }));
+
+    expect(result.content[0].text).toBe(
+      `KEY_PLAN_001: ${sentence}\n` +
+        "Nothing was charged. Do not call it again with this key: it would get the same answer.",
+    );
+  });
+
   it("keeps the API message for unmapped codes", () => {
     const result = handleToolError(new CatastroGPSApiError("CNV_999", "algo raro", 400));
     expect(result.content[0].text).toBe("CNV_999: algo raro");
@@ -101,6 +123,103 @@ describe("compact", () => {
 describe("jsonResult", () => {
   it("wraps a value as pretty JSON text", () => {
     expect(jsonResult({ a: 1 })).toEqual({ content: [{ type: "text", text: "{\n  \"a\": 1\n}" }] });
+  });
+});
+
+describe("fromPlan", () => {
+  it("names the plan and the refusal", () => {
+    expect(fromPlan("Developer")).toContain("From the Developer plan");
+    expect(fromPlan("Startup")).toContain("KEY_PLAN_001");
+  });
+});
+
+describe("firstOf", () => {
+  it("cuts a long list and counts the rest", () => {
+    expect(firstOf([1, 2, 3], 2)).toEqual({ shown: [1, 2], leftOut: 1 });
+  });
+
+  it("says nothing about a list that fits", () => {
+    expect(firstOf([1, 2], 2)).toEqual({ shown: [1, 2], leftOut: undefined });
+    expect(firstOf(null, 2)).toEqual({ shown: [], leftOut: undefined });
+    expect(firstOf(undefined, 2)).toEqual({ shown: [], leftOut: undefined });
+  });
+});
+
+describe("notListed", () => {
+  it("counts what is missing, or says nothing", () => {
+    expect(notListed(24, 20)).toBe(4);
+    expect(notListed(20, 20)).toBeUndefined();
+    expect(notListed(0, 0)).toBeUndefined();
+  });
+});
+
+describe("credits", () => {
+  it("keeps the notice, the attribution and what identifies each source", () => {
+    expect(credits({
+      notice: "Not a certificate.",
+      attribution: "© Source",
+      sources: [
+        { id: "S1", name: "Register", licence: "CC BY 4.0", url: "https://source.example", dataDate: "2026-12" },
+        { name: "Map", basis: "community", updatedOn: "2026-11-01" },
+      ],
+    })).toEqual({
+      notice: "Not a certificate.",
+      attribution: "© Source",
+      sources: [
+        { name: "Register", licence: "CC BY 4.0", url: "https://source.example", data_date: "2026-12" },
+        { name: "Map", basis: "community", data_date: "2026-11-01" },
+      ],
+    });
+  });
+
+  it("does not invent what the answer does not bring", () => {
+    expect(credits({ attribution: "© Source" })).toEqual({ attribution: "© Source" });
+  });
+});
+
+describe("placeFrom", () => {
+  it("prefers the reference, with or without its country", () => {
+    expect(placeFrom({ reference: "R", latitude: 1, longitude: 2 })).toEqual({ place: { reference: "R" } });
+    expect(placeFrom({ reference: "R", country: "FR" })).toEqual({ place: { reference: "R", country: "FR" } });
+  });
+
+  it("takes a point with its country, also on the equator and the meridian", () => {
+    const { place } = placeFrom({ latitude: 0, longitude: 0, country: "FR" });
+
+    expect(place).toEqual({ lat: 0, lng: 0, country: "FR" });
+  });
+
+  it.each([
+    ["MCP_001", {}],
+    ["MCP_002", { reference: "R", country: "UK" }],
+    ["MCP_003", { latitude: 48.86, country: "FR" }],
+    ["MCP_003", { longitude: 2.33, country: "FR" }],
+    ["MCP_005", { latitude: 48.86, longitude: 2.33 }],
+  ])("answers %s for %j", (code, input) => {
+    const { place, error } = placeFrom(input);
+
+    expect(place).toBeUndefined();
+    expect(error?.isError).toBe(true);
+    expect(error?.content[0].text).toMatch(new RegExp(`^${code}: `));
+  });
+});
+
+describe("boxInput", () => {
+  it("needs the four sides, inside the world", () => {
+    const box = { west: -3, south: 42, east: -2, north: 43 };
+
+    expect(boxInput("Up to 100 km.").parse(box)).toEqual(box);
+    expect(boxInput("Up to 100 km.").safeParse({ ...box, north: undefined }).success).toBe(false);
+    expect(boxInput("Up to 100 km.").safeParse({ ...box, north: 91 }).success).toBe(false);
+    expect(cornersOf(box)).toEqual([-3, 42, -2, 43]);
+  });
+});
+
+describe("onlyOne", () => {
+  it("gives the only candidate, or none", () => {
+    expect(onlyOne(undefined, "b")).toBe("b");
+    expect(onlyOne("a", "b")).toBeUndefined();
+    expect(onlyOne(undefined, undefined)).toBeUndefined();
   });
 });
 

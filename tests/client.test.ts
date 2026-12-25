@@ -3,6 +3,43 @@ import { CatastroGPSClient, CatastroGPSApiError, readQuota } from "../src/client
 import { USER_AGENT } from "../src/version.js";
 import { TEST_CONFIG, installFetchMock, jsonResponse, lastRequest } from "./helpers.js";
 
+type NewCall = [string, (client: CatastroGPSClient) => Promise<unknown>, string, Record<string, string>];
+
+const POINT = { lat: 52.39, lng: 13.04, country: "DE" };
+const POINT_PARAMS = { lat: "52.39", lng: "13.04", country: "DE" };
+
+const NEW_CALLS: NewCall[] = [
+  ["getBuildings", (c) => c.getBuildings("A/1", "NL", "polygon"), "/v1/parcels/A%2F1/buildings",
+    { country: "NL", geometry: "polygon" }],
+  ["getEnergy", (c) => c.getEnergy("R", "ES"), "/v1/parcels/R/energy", { country: "ES" }],
+  ["getGrid", (c) => c.getGrid("R", { country: "ES", radius: 5000, minFreeCapacity: 2.5, limit: 3 }),
+    "/v1/parcels/R/grid", { country: "ES", radius: "5000", minFreeCapacity: "2.5", limit: "3" }],
+  ["getEudrPlot", (c) => c.getEudrPlot("R", { country: "FR", geometry: "point", producerName: "ONF" }),
+    "/v1/parcels/R/eudr", { country: "FR", geometry: "point", producerName: "ONF" }],
+  ["getParcelCompanies", (c) => c.getParcelCompanies("R"), "/v1/parcels/R/companies", { country: "FR" }],
+  ["getPlanning by reference", (c) => c.getPlanning({ reference: "A/1", country: "FR" }),
+    "/v1/parcels/A%2F1/planning", { country: "FR" }],
+  ["getPlanning by point", (c) => c.getPlanning(POINT), "/v1/search/planning", POINT_PARAMS],
+  ["getLandValue by reference", (c) => c.getLandValue({ reference: "R" }), "/v1/parcels/R/land-value", {}],
+  ["getLandValue by point", (c) => c.getLandValue(POINT), "/v1/search/land-value", POINT_PARAMS],
+  ["getWeather by reference", (c) => c.getWeather({ reference: "R" }, { date: "2025-07-03" }),
+    "/v1/parcels/R/weather", { date: "2025-07-03" }],
+  ["getWeather by point", (c) => c.getWeather(POINT, { from: "2025-07-01", to: "2025-07-31" }),
+    "/v1/search/weather", { ...POINT_PARAMS, from: "2025-07-01", to: "2025-07-31" }],
+  ["getSales by reference", (c) => c.getSales({ reference: "R", country: "FR" }, { propertyType: ["house", "land"] }),
+    "/v1/parcels/R/sales", { country: "FR", propertyType: "house,land" }],
+  ["getSales by point", (c) => c.getSales(POINT, { radius: 500 }), "/v1/search/sales",
+    { ...POINT_PARAMS, radius: "500" }],
+  ["countParcels", (c) => c.countParcels({ region: "Jaén", crop: ["olive"], minCropAreaHa: 5 }),
+    "/v1/search/parcels/count", { region: "Jaén", crop: "olive", minCropAreaHa: "5" }],
+  ["searchParcels", (c) => c.searchParcels({ region: "Jaén", built: false }, { limit: 2, cursor: "NEXT" }),
+    "/v1/search/parcels", { region: "Jaén", built: "false", limit: "2", cursor: "NEXT" }],
+  ["searchFields", (c) => c.searchFields({ country: "ES", bbox: [-3, 42, -2, 43], limit: 0 }), "/v1/search/fields",
+    { country: "ES", bbox: "-3,42,-2,43", limit: "0" }],
+  ["searchArea", (c) => c.searchArea({ country: "ES", polygon: [-5, 40, -5, 41, -4, 41], geometry: "none" }),
+    "/v1/search/area", { country: "ES", polygon: "-5,40,-5,41,-4,41", geometry: "none" }],
+];
+
 describe("CatastroGPSClient", () => {
   let fetchMock: ReturnType<typeof installFetchMock>;
   let client: CatastroGPSClient;
@@ -117,6 +154,26 @@ describe("CatastroGPSClient", () => {
     expect(lastRequest(fetchMock).url.pathname).toBe(`/v1/parcels/REF1${suffix}`);
   });
 
+  it.each(NEW_CALLS)("%s asks its own path with its parameters", async (_name, request, path, params) => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ success: true, data: { attribution: "© Source" } }));
+
+    const answer = await request(client);
+
+    const { method, url, body } = lastRequest(fetchMock);
+    expect(method).toBe("GET");
+    expect(url.pathname).toBe(path);
+    expect(Object.fromEntries(url.searchParams)).toEqual(params);
+    expect(body).toBeUndefined();
+    expect(answer).toEqual({ success: true, data: { attribution: "© Source" } });
+  });
+
+  it("leaves out empty texts and lists", async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse({ success: true, data: {} }));
+    await client.searchParcels({ region: "Jaén", municipality: "", mainUse: [] });
+
+    expect(Object.fromEntries(lastRequest(fetchMock).url.searchParams)).toEqual({ region: "Jaén" });
+  });
+
   it("sends compare requests in the v1 English shape", async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ success: true, data: {} }));
     await client.compareParcels([
@@ -189,6 +246,7 @@ describe("CatastroGPSClient", () => {
     await client.searchAddressCandidates("x");
     await client.resolve("x");
     await client.compareParcels([{ reference: "A", country: "ES" }, { reference: "B", country: "ES" }]);
+    for (const [, request] of NEW_CALLS) await request(client);
     const paths = fetchMock.mock.calls.map(([url]) => new URL(String(url)).pathname);
     expect(paths.every((path) => path.startsWith("/v1/"))).toBe(true);
   });

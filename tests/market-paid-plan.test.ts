@@ -5,7 +5,7 @@ import { connectClient, installFetchMock, jsonResponse, lastRequest, toolJson, t
 const PAID_PLAN_REFUSAL = {
   success: false,
   code: "KEY_PLAN_001",
-  message: "This endpoint returns price data and requires a paid API plan. Upgrade your plan to access it.",
+  message: "Market prices is available from the Developer plan. See https://parcelgps.com/developers#plans",
 };
 
 const SOURCE_NAMES = /DVF|\bOMI\b|Bodenrichtwert|BORIS|MIVAU|\bMAPA\b|Agenzia delle Entrate|Catastro 20\d\d/;
@@ -23,13 +23,18 @@ describe("price tools on paid API plans only", () => {
     vi.unstubAllGlobals();
   });
 
-  it("describes get_market_data as paid-only without naming price sources", async () => {
+  it("describes get_market_data as paid-only", async () => {
     const { tools } = await client.listTools();
     const market = tools.find((t) => t.name === "get_market_data")!;
 
     expect(market.description).toMatch(/^Paid API plans only/);
     expect(market.description).toContain("KEY_PLAN_001");
-    expect(market.description).not.toMatch(SOURCE_NAMES);
+  });
+
+  it.each(["get_market_data", "get_land_value", "get_nearby_sales"])("%s does not name price sources", async (name) => {
+    const { tools } = await client.listTools();
+
+    expect(tools.find((t) => t.name === name)?.description).not.toMatch(SOURCE_NAMES);
   });
 
   it("describes get_value_history as paid-only", async () => {
@@ -43,7 +48,7 @@ describe("price tools on paid API plans only", () => {
   it.each([
     ["get_market_data", "/v1/parcels/9872023VH5797S/market"],
     ["get_value_history", "/v1/parcels/9872023VH5797S/value-history"],
-  ])("%s turns KEY_PLAN_001 into a clear upgrade message", async (tool, path) => {
+  ])("%s passes on the plan that KEY_PLAN_001 asks for", async (tool, path) => {
     fetchMock.mockResolvedValueOnce(jsonResponse(PAID_PLAN_REFUSAL, 403));
 
     const result = await client.callTool({ name: tool, arguments: { reference: "9872023VH5797S", country: "ES" } });
@@ -51,11 +56,12 @@ describe("price tools on paid API plans only", () => {
 
     expect(result.isError).toBe(true);
     expect(lastRequest(fetchMock).url.pathname).toBe(path);
-    expect(text).toMatch(/^KEY_PLAN_001: /);
-    expect(text).toContain("only available on paid API plans");
+    expect(text).toMatch(/^KEY_PLAN_001: Market prices is available from the Developer plan/);
+    expect(text).toContain("https://parcelgps.com/developers#plans");
     expect(text).toContain("Nothing was charged");
-    expect(text).toContain("https://www.parcelgps.com/developers");
+    expect(text).toContain("Do not call it again with this key");
     expect(text).not.toContain("Missing or invalid API key");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("does not confuse a missing key with a free-plan key", async () => {
@@ -65,7 +71,7 @@ describe("price tools on paid API plans only", () => {
 
     expect(result.isError).toBe(true);
     expect(toolText(result)).toMatch(/^UNAUTHORIZED: Missing or invalid API key/);
-    expect(toolText(result)).not.toContain("paid API plans");
+    expect(toolText(result)).not.toContain("KEY_PLAN_001");
   });
 
   it("describes get_market_data as rural land only, with MKT_001 for anything else", async () => {
@@ -73,8 +79,8 @@ describe("price tools on paid API plans only", () => {
     const market = tools.find((t) => t.name === "get_market_data")!;
 
     expect(market.description).toContain("Rural land only");
-    expect(market.description).toMatch(/small agricultural buildings allowed/);
-    expect(market.description).toMatch(/Housing, industrial or any other non-agricultural property is not supported and answers MKT_001 with\s+nothing charged/);
+    expect(market.description).toContain("any rural parcel in Spain (ES, PV, NA), whatever is built on it");
+    expect(market.description).toContain("Urban parcels are not supported and answer MKT_001 with nothing charged");
     expect(market.description).not.toMatch(/housing per built m2|Italy|France|Germany|Portugal/);
   });
 
@@ -119,7 +125,7 @@ describe("price tools on paid API plans only", () => {
   });
 
   it.each([
-    ["housing, industrial or urban parcel", "not_rural_land", "9872023VH5797S0001WX"],
+    ["urban parcel", "not_rural_land", "9872023VH5797S0001WX"],
     ["rural land without a price", "no_rural_price", "46063A00100121"],
     ["country without rural land prices", "country_not_covered", "75056000AB0001"],
   ])("explains MKT_001 for a %s and says nothing was charged", async (_case, reason, reference) => {
@@ -136,6 +142,7 @@ describe("price tools on paid API plans only", () => {
     expect(result.isError).toBe(true);
     expect(text).toMatch(/^MKT_001: No price can be estimated for this parcel/);
     expect(text).toContain("only covers rural land");
+    expect(text).toContain("whatever stands on it");
     expect(text).toContain("Nothing was charged");
     expect(text).toContain(reason);
   });

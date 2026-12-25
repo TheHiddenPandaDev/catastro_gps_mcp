@@ -1,9 +1,16 @@
 import { describe, it, expect } from "vitest";
 import {
+  AGRICULTURE_COUNTRIES,
+  AREA_COUNTRIES,
   COORDINATES_ONLY_COUNTRIES,
   COUNTRY_CODES_TEXT,
-  ENRICHMENT_COUNTRIES,
+  ENERGY_COUNTRIES,
+  FIELD_COUNTRIES,
+  LAND_VALUE_COUNTRIES,
+  MARKET_COUNTRIES,
+  PLANNING_COUNTRIES,
   REFERENCE_COUNTRIES,
+  SALES_COUNTRIES,
   SUPPORTED_COUNTRIES,
 } from "../src/types/index.js";
 
@@ -26,11 +33,19 @@ describe("country lists", () => {
     expect(union).toEqual([...SUPPORTED_COUNTRIES].sort());
   });
 
-  it("limit enrichment to countries the solar and agro endpoints handle", () => {
-    for (const code of ENRICHMENT_COUNTRIES) {
-      expect(SUPPORTED_COUNTRIES).toContain(code);
-    }
-    expect(ENRICHMENT_COUNTRIES).toHaveLength(7);
+  it.each([
+    ["market", MARKET_COUNTRIES, 7],
+    ["agriculture", AGRICULTURE_COUNTRIES, 11],
+    ["sales", SALES_COUNTRIES, 3],
+    ["land value", LAND_VALUE_COUNTRIES, 26],
+    ["planning", PLANNING_COUNTRIES, 18],
+    ["energy certificates", ENERGY_COUNTRIES, 6],
+    ["parcels in an area", AREA_COUNTRIES, 11],
+    ["crop fields", FIELD_COUNTRIES, 19],
+  ] as const)("limit %s to countries with references, once each", (_topic, countries, total) => {
+    expect(REFERENCE_COUNTRIES).toEqual(expect.arrayContaining([...countries]));
+    expect(new Set(countries).size).toBe(total);
+    expect(countries).toHaveLength(total);
   });
 
   it("name every code in the tool description text", () => {
