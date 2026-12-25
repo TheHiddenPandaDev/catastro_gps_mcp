@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.3.0 (unreleased)
+## 2.3.0 (2026-12-25)
 
 Twelve new tools. They need a paid plan: with a lower one they answer `KEY_PLAN_001` with the plan they need, and nothing is charged.
 
