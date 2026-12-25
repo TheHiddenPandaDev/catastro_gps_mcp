@@ -64,9 +64,10 @@ export function registerGetElectricityGrid(server: McpServer, client: CatastroGP
         "Electricity grid around a parcel, for a solar, battery, charging or industrial project: the nearest " +
         "substations and power lines of 30 kV or more, whether a line crosses the parcel, and the nearest " +
         "substation with free capacity to feed power in (generation) and to draw it (demand). Substations and " +
-        "lines in the 28 European countries, by reference; free capacity only in Spain (distribution grid, updated " +
-        "every month) and Denmark. Distances are straight lines. The capacity is indicative: only the access " +
-        `permit of the network operator confirms it. ${fromPlan("Startup")} Costs 1 unit.`,
+        "lines in the 28 European countries with a full cadastre, by reference; free capacity only in Spain " +
+        "(distribution grid, updated every month) and Denmark. Distances are straight lines. The capacity is " +
+        `indicative: only the access permit of the network operator confirms it. ${fromPlan("Startup")} ` +
+        "Costs 1 unit.",
       inputSchema: z.object({
         reference: z.string().min(1).describe("Official cadastral reference"),
         country: z.enum(REFERENCE_COUNTRIES).optional().describe("Optional country code. Omit to auto-detect."),

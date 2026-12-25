@@ -47,7 +47,7 @@ export function registerGetBuildings(server: McpServer, client: CatastroGPSClien
         "a building that is on the maps and not in the register; estimated holds calculated values, and " +
         "from_open_maps names the values that come from maps made by their users: neither is official. The " +
         `${MAX_BUILDINGS} buildings that take up most ground are listed and buildings_left_out counts the rest; the ` +
-        "summary covers all of them. Works by reference in the 28 European countries. " +
+        "summary covers all of them. Works by reference in the 28 European countries with a full cadastre. " +
         `${fromPlan("Startup")} Costs 1 unit, 0 when there is no building.`,
       inputSchema: z.object({
         reference: z.string().min(1).describe("Official cadastral reference"),

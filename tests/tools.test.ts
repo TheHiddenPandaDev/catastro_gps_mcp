@@ -56,7 +56,7 @@ describe("MCP tools", () => {
     ]);
   });
 
-  it("advertises all 31 country codes on get_parcel", async () => {
+  it("advertises every country code on get_parcel", async () => {
     const { tools } = await client.listTools();
     const getParcel = tools.find((t) => t.name === "get_parcel")!;
     const country = (getParcel.inputSchema.properties as Record<string, { enum: string[] }>).country;
