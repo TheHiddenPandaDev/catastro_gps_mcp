@@ -1,5 +1,44 @@
 # Changelog
 
+## 2.3.0 (unreleased)
+
+Twelve new tools. They need a paid plan: with a lower one they answer `KEY_PLAN_001` with the plan they need, and nothing is charged.
+
+From the Developer plan:
+
+- `get_land_value`: official land value per m² of each price zone a parcel touches in nine German states, and the average price and rent of farmland of the region in the other countries.
+- `get_nearby_sales`: what properties sold for around a parcel or a point in France, Latvia and Poland. Medians and quartiles by kind of property and year; never a single sale, and no prices for groups of fewer than 5 sales.
+
+From the Startup plan:
+
+- `get_buildings`: buildings on a parcel, with use, height, floors, year, dwellings and floor area. It tells what is not in the register, what is calculated and what comes from maps made by their users.
+- `get_planning`: planning zones of a parcel or a point, with the share in each one, the building limits where they are published, and the official document.
+- `get_energy_certificates`: energy certificates of a parcel, a building or a dwelling in Spain, France, Latvia and Piedmont.
+- `get_past_weather`: weather of a finished day or of a period of up to 31 days, as the closest official stations measured it, with a model estimate apart.
+- `get_electricity_grid`: nearest substations and lines, whether a line crosses the parcel, and the nearest substation with free capacity in Spain and Denmark.
+- `get_eudr_plot`: geolocation file and tree loss of a plot for the EU Deforestation Regulation. 5 units.
+- `search_parcels`: Spanish parcels by filters. It counts first and lists 5 parcels unless you ask for more, because each one costs 5 units.
+- `search_fields`: fields by declared crop around a point or in a rectangle.
+- `search_area`: every parcel inside a circle, a rectangle or a polygon.
+- `get_parcel_companies`: companies and public bodies with a right on a French parcel.
+
+Long lists are cut and the answer says how many entries were left out. The `attribution`, the `notice` and the `sources` always travel with the data. An argument that does not exist is refused instead of ignored.
+
+Changes in the tools that were already there:
+
+- `get_solar_potential` and `get_investment_score` take every country with cadastral references, and `get_agriculture` also AT, NL, CZ and PL.
+- `get_solar_potential` adds `potential_kwp`, `mounting` and `note`.
+- `get_investment_score` adds `capped_by_flood_risk`. `risk` now says how much risk there is, so `low` is good, and `not_available` is only for a factor without data.
+- `get_market_data` describes what the API prices today: any rural parcel in Spain, whatever is built on it.
+- `search_address` adds `cadastre_address`.
+- `KEY_PLAN_001` passes on the sentence of the API with the plan it needs, and tells the agent not to call again.
+- The default timeout goes from 20 to 30 seconds, because the new functions read several official sources.
+- README, manifest and registry entry state the coverage like the website: the official cadastre of 28 European countries, and partial in Scotland.
+
+## 2.2.3 (2026-11-18)
+
+- Sweden is a full cadastre, by reference and by coordinates (Lantmäteriet, Fastighetsindelning Direkt).
+
 ## 2.2.2 (2026-11-16)
 
 - One version everywhere: npm, the official registry and `serverInfo.version` of the remote server all report 2.2.2. The registry entry 2.2.1 pointed at npm 2.2.0, so `tools/list` and the registry disagreed.
@@ -34,15 +73,15 @@
 
 ## 1.3.2 (2026-10-06)
 
-- Coverage stated the same way as the website: 29 European countries, including the Basque Country and Navarre foral cadastres; by cadastral reference in 27 and by coordinates in all 29 (United Kingdom and Croatia are coordinates only). The "31 official cadastres" count is gone.
+- Coverage stated the same way as on the website, including the Basque Country and Navarre foral cadastres.
 
 ## 1.3.1 (2026-10-05)
 
-- Coverage stated with the real numbers in README, package.json, manifest.json, server.json and the `get_parcel` description: 29 European countries, 31 official cadastres including the Basque Country and Navarre.
+- Coverage stated the same way in README, package.json, manifest.json, server.json and the `get_parcel` description.
 
 ## 1.3.0 (2026-10-05)
 
-- `search_address` now uses `GET /api/search/address/candidates`: ranked candidates with confidence in Spain and 26 more countries (`country`, `limit`), instead of the live Spanish street index only. Sweden and Croatia answer `CNV_COVERAGE`.
+- `search_address` now uses `GET /api/search/address/candidates`: ranked candidates with confidence in Spain and other European countries (`country`, `limit`), instead of the live Spanish street index only. Sweden and Croatia answer `CNV_COVERAGE`.
 - New `get_units`: every unit of a Spanish building (ES, PV, NA) with stair, floor, door, use, area, participation and year, page by page with `cursor`. Costs one quota unit per unit served.
 - New `resolve_reference`: free classification of a text as reference, coordinates or place name per country (`GET /api/resolve`).
 - `get_terrain` returns the ERA5-Land `climate` block. `get_terrain` and `get_ground_motion` accept every reference country except Croatia, with `latitude`/`longitude` outside ES, PV, NA, PT, FR, IT and DE.
