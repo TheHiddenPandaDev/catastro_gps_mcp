@@ -20,11 +20,23 @@ import { registerGetNeighbors } from "./tools/get-neighbors.js";
 import { registerListProvinces } from "./tools/list-provinces.js";
 import { registerListMunicipalities } from "./tools/list-municipalities.js";
 import { registerListStreets } from "./tools/list-streets.js";
+import { registerGetBuildings } from "./tools/get-buildings.js";
+import { registerGetPlanning } from "./tools/get-planning.js";
+import { registerGetEnergyCertificates } from "./tools/get-energy-certificates.js";
+import { registerGetPastWeather } from "./tools/get-past-weather.js";
+import { registerGetElectricityGrid } from "./tools/get-electricity-grid.js";
+import { registerGetEudrPlot } from "./tools/get-eudr-plot.js";
+import { registerGetLandValue } from "./tools/get-land-value.js";
+import { registerGetNearbySales } from "./tools/get-nearby-sales.js";
+import { registerSearchParcels } from "./tools/search-parcels.js";
+import { registerSearchFields } from "./tools/search-fields.js";
+import { registerSearchArea } from "./tools/search-area.js";
+import { registerGetParcelCompanies } from "./tools/get-parcel-companies.js";
 import { SERVER_VERSION } from "./version.js";
 import type { ServerConfig } from "./types/index.js";
 
 export const DEFAULT_API_URL = "https://api.parcelgps.com";
-export const DEFAULT_TIMEOUT_MS = 20000;
+export const DEFAULT_TIMEOUT_MS = 30000;
 
 export function createServer(config: ServerConfig): McpServer {
   const server = new McpServer({
@@ -54,6 +66,18 @@ export function createServer(config: ServerConfig): McpServer {
   registerListProvinces(server, client);
   registerListMunicipalities(server, client);
   registerListStreets(server, client);
+  registerGetBuildings(server, client);
+  registerGetPlanning(server, client);
+  registerGetEnergyCertificates(server, client);
+  registerGetPastWeather(server, client);
+  registerGetElectricityGrid(server, client);
+  registerGetEudrPlot(server, client);
+  registerGetLandValue(server, client);
+  registerGetNearbySales(server, client);
+  registerSearchParcels(server, client);
+  registerSearchFields(server, client);
+  registerSearchArea(server, client);
+  registerGetParcelCompanies(server, client);
 
   return server;
 }
