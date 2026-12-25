@@ -265,7 +265,7 @@ Errors come back as a code plus a sentence the agent can act on, for example:
 ```text
 CNV_COVERAGE: That reference or point is in a country that is not covered yet.
 SERVICE_UNAVAILABLE: The official cadastre for this country is not responding. Try again in a few minutes.
-KEY_PLAN_001: Electricity grid (substations, lines and free connection capacity) is available from the Startup plan. See https://parcelgps.com/developers#plans
+KEY_PLAN_001: This needs the Startup plan or a higher one: Electricity grid (substations, lines and free connection capacity). See https://parcelgps.com/developers#plans
 KEY_AUTH_004: Monthly quota used up and prepaid balance empty: top up at https://parcelgps.com/app/developer (or upgrade at https://www.parcelgps.com/developers).
 ```
 

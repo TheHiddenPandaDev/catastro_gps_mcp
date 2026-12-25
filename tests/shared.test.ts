@@ -88,7 +88,7 @@ describe("handleToolError", () => {
   });
 
   it("passes on the sentence of a plan refusal as it comes, and nothing about the quota", () => {
-    const sentence = "Weather is available from the Startup plan. See https://parcelgps.com/developers#plans";
+    const sentence = "This needs the Startup plan or a higher one: Weather. See https://parcelgps.com/developers#plans";
     const quota = { resetsAt: "2027-01-01T00:00:00Z" };
     const result = handleToolError(new CatastroGPSApiError("KEY_PLAN_001", sentence, 403, undefined, { quota }));
 

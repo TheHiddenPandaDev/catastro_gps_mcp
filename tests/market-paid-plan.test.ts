@@ -5,7 +5,7 @@ import { connectClient, installFetchMock, jsonResponse, lastRequest, toolJson, t
 const PAID_PLAN_REFUSAL = {
   success: false,
   code: "KEY_PLAN_001",
-  message: "Market prices is available from the Developer plan. See https://parcelgps.com/developers#plans",
+  message: "This needs the Developer plan or a higher one: Market prices. See https://parcelgps.com/developers#plans",
 };
 
 const SOURCE_NAMES = /DVF|\bOMI\b|Bodenrichtwert|BORIS|MIVAU|\bMAPA\b|Agenzia delle Entrate|Catastro 20\d\d/;
@@ -56,7 +56,7 @@ describe("price tools on paid API plans only", () => {
 
     expect(result.isError).toBe(true);
     expect(lastRequest(fetchMock).url.pathname).toBe(path);
-    expect(text).toMatch(/^KEY_PLAN_001: Market prices is available from the Developer plan/);
+    expect(text).toMatch(/^KEY_PLAN_001: This needs the Developer plan or a higher one: Market prices/);
     expect(text).toContain("https://parcelgps.com/developers#plans");
     expect(text).toContain("Nothing was charged");
     expect(text).toContain("Do not call it again with this key");

@@ -87,7 +87,7 @@ describe("errors of the tools added in 2.3.0", () => {
     });
 
     it("passes on the plan a 403 asks for, and tells not to call again", async () => {
-      const sentence = `This function is available from the ${tool.plan} plan. See ${PLANS_URL}`;
+      const sentence = `This needs the ${tool.plan} plan or a higher one: This function. See ${PLANS_URL}`;
 
       const text = await refusal(tool, jsonResponse(errorBody("KEY_PLAN_001", sentence), 403));
 
