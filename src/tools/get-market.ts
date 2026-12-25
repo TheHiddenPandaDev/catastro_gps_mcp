@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
-import { ENRICHMENT_COUNTRIES } from "../types/index.js";
+import { MARKET_COUNTRIES } from "../types/index.js";
 import type { CropLandPrice, OfficialZonePrice, ZonePrices } from "../types/index.js";
 import { compact, handleToolError, jsonResult } from "./shared.js";
 
@@ -45,19 +45,22 @@ export function registerGetMarket(server: McpServer, client: CatastroGPSClient):
       title: "Get Market Data",
       description:
         "Paid API plans only (Developer, Startup, Growth, Enterprise): with a Free-plan key it answers " +
-        "KEY_PLAN_001 and nothing is charged. Rural land only: prices agricultural parcels in Spain (ES, PV, NA), " +
-        "small agricultural buildings allowed (sheds, farm stores, ponds, greenhouses), with crop_prices (EUR per " +
+        "KEY_PLAN_001 and nothing is charged. Rural land only: prices the land of any rural parcel in Spain (ES, " +
+        "PV, NA), whatever is built on it (a house, a shed or a warehouse is left out), with crop_prices (EUR per " +
         "hectare for each crop group of the parcel, with the number of sales behind it) and zone_prices.rural (the " +
         "province farmland price per hectare). It is the price of the land; buildings are not valued (price_note). " +
-        "Housing, industrial or any other non-agricultural property is not supported and answers MKT_001 with " +
-        "nothing charged; so does rural land without a price, and any other country. One API call, charged only " +
-        "when a price comes back.",
+        "Urban parcels are not supported and answer MKT_001 with nothing charged; so do rural land without a price " +
+        "and any other country (get_land_value covers more countries). One API call, charged only when a price " +
+        "comes back.",
       inputSchema: {
         reference: z.string().min(1).describe("Official cadastral reference"),
         country: z
-          .enum(ENRICHMENT_COUNTRIES)
+          .enum(MARKET_COUNTRIES)
           .optional()
-          .describe("Optional country code. Rural land prices exist for ES, PV and NA; other countries answer MKT_001. Omit to auto-detect."),
+          .describe(
+            "Optional country code. Rural land prices exist for ES, PV and NA; other countries answer MKT_001. " +
+              "Omit to auto-detect.",
+          ),
       },
     },
     async ({ reference, country }) => {

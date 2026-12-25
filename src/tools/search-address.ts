@@ -12,6 +12,7 @@ function candidate(item: AddressCandidate) {
     reference: item.reference,
     country: item.country,
     address: item.address,
+    cadastre_address: item.cadastreAddress,
     number: item.number,
     postal_code: item.postalCode,
     municipality: item.municipality,
@@ -35,9 +36,9 @@ export function registerSearchAddress(server: McpServer, client: CatastroGPSClie
       description:
         "Turn a postal address typed as free text into cadastral parcels, ranked by confidence (0 to 1; " +
         "0.75 or more means the house number and the municipality match). Spain (default, CartoCiudad; " +
-        "Basque Country and Navarre entrances come back with country ES and their foral reference) and " +
-        "26 more countries: FR, IT, DE (not Bavaria), AT, NL, BE, PL, CH, CZ, DK, NO, FI, EE, LV, LT, SI, SK, " +
-        "BG, GR, CY, LU, LI, IS, IE, UK (Scotland only) and PT (not Lisbon, Porto or Coimbra). Sweden and " +
+        "Basque Country and Navarre entrances come back with country ES and their foral reference), FR, IT, " +
+        "DE (not Bavaria), AT, NL, BE, PL, CH, CZ, DK, NO, FI, EE, LV, LT, SI, SK, BG, GR, CY, LU, LI, IS, IE, " +
+        "UK (Scotland only) and PT (not Lisbon, Porto or Coimbra). Sweden and " +
         "Croatia answer CNV_COVERAGE. Include the street number and the municipality or postcode, e.g. " +
         "'Calle Gran Via 31, Madrid' or '8 boulevard du Port, Amiens'. In Spain the 14-character reference " +
         "is the building (finca): call get_units for its dwellings or get_parcel for the outline. " +

@@ -23,6 +23,28 @@ import type {
   ProvincesData,
   MunicipalitiesData,
   StreetsData,
+  Place,
+  ParcelBuildings,
+  Planning,
+  Energy,
+  Weather,
+  WeatherPeriod,
+  ParcelGrid,
+  GridQuery,
+  EudrPlot,
+  EudrQuery,
+  LandValue,
+  Sales,
+  SalesQuery,
+  ParcelCompanies,
+  ParcelFilters,
+  ParcelSearchPage,
+  ParcelSearchPageQuery,
+  ParcelSearchCount,
+  CropFieldPage,
+  FieldQuery,
+  ParcelsInArea,
+  AreaQuery,
   ApiErrorResponse,
 } from "../types/index.js";
 import { USER_AGENT } from "../version.js";
@@ -54,7 +76,9 @@ export class CatastroGPSApiError extends Error {
   }
 }
 
-type QueryParams = Record<string, string | number | undefined>;
+type QueryValue = string | number | boolean | readonly (string | number)[] | undefined;
+
+type QueryParams = Record<string, QueryValue>;
 
 export type { Quota };
 
@@ -132,9 +156,8 @@ export class CatastroGPSClient {
   private buildUrl(path: string, params?: QueryParams): string {
     const url = new URL(`${this.baseUrl}${path}`);
     for (const [key, value] of Object.entries(params ?? {})) {
-      if (value !== undefined && value !== "") {
-        url.searchParams.set(key, String(value));
-      }
+      const text = value === undefined ? "" : String(value);
+      if (text !== "") url.searchParams.set(key, text);
     }
     return url.toString();
   }
@@ -195,6 +218,13 @@ export class CatastroGPSClient {
 
   private parcelPath(reference: string, suffix = ""): string {
     return `/v1/parcels/${encodeURIComponent(reference)}${suffix}`;
+  }
+
+  private about<T>(place: Place, topic: string, params: QueryParams = {}): Promise<T> {
+    if ("reference" in place) {
+      return this.send("GET", this.parcelPath(place.reference, `/${topic}`), { country: place.country, ...params });
+    }
+    return this.send("GET", `/v1/search/${topic}`, { ...place, ...params });
   }
 
   async getParcelByReference(reference: string, country?: string, lang?: string): Promise<ApiResponse<ParcelData>> {
@@ -275,6 +305,65 @@ export class CatastroGPSClient {
 
   async getValueHistory(reference: string, country?: string): Promise<ApiResponse<ValueHistoryData>> {
     return this.send("GET", this.parcelPath(reference, "/value-history"), { country });
+  }
+
+  async getBuildings(
+    reference: string,
+    country?: string,
+    geometry?: "polygon",
+  ): Promise<ApiResponse<ParcelBuildings>> {
+    return this.send("GET", this.parcelPath(reference, "/buildings"), { country, geometry });
+  }
+
+  async getPlanning(place: Place): Promise<ApiResponse<Planning>> {
+    return this.about(place, "planning");
+  }
+
+  async getEnergy(reference: string, country?: string): Promise<ApiResponse<Energy>> {
+    return this.send("GET", this.parcelPath(reference, "/energy"), { country });
+  }
+
+  async getWeather(place: Place, period: WeatherPeriod): Promise<ApiResponse<Weather>> {
+    return this.about(place, "weather", period);
+  }
+
+  async getGrid(reference: string, query: GridQuery = {}): Promise<ApiResponse<ParcelGrid>> {
+    return this.send("GET", this.parcelPath(reference, "/grid"), query);
+  }
+
+  async getEudrPlot(reference: string, query: EudrQuery): Promise<ApiResponse<EudrPlot>> {
+    return this.send("GET", this.parcelPath(reference, "/eudr"), query);
+  }
+
+  async getLandValue(place: Place): Promise<ApiResponse<LandValue>> {
+    return this.about(place, "land-value");
+  }
+
+  async getSales(place: Place, query: SalesQuery = {}): Promise<ApiResponse<Sales>> {
+    return this.about(place, "sales", query);
+  }
+
+  async getParcelCompanies(reference: string): Promise<ApiResponse<ParcelCompanies>> {
+    return this.send("GET", this.parcelPath(reference, "/companies"), { country: "FR" });
+  }
+
+  async searchParcels(
+    filters: ParcelFilters,
+    page: ParcelSearchPageQuery = {},
+  ): Promise<ApiResponse<ParcelSearchPage>> {
+    return this.send("GET", "/v1/search/parcels", { ...filters, ...page });
+  }
+
+  async countParcels(filters: ParcelFilters): Promise<ApiResponse<ParcelSearchCount>> {
+    return this.send("GET", "/v1/search/parcels/count", filters);
+  }
+
+  async searchFields(query: FieldQuery): Promise<ApiResponse<CropFieldPage>> {
+    return this.send("GET", "/v1/search/fields", query);
+  }
+
+  async searchArea(query: AreaQuery): Promise<ApiResponse<ParcelsInArea>> {
+    return this.send("GET", "/v1/search/area", query);
   }
 
   async compareParcels(parcels: Array<{ reference: string; country: string }>): Promise<ApiResponse<CompareData>> {

@@ -11,8 +11,8 @@ export function registerGetBoundaries(server: McpServer, client: CatastroGPSClie
       title: "Get Parcel Boundaries",
       description:
         "Get the outline of a cadastral parcel as GeoJSON and/or a [lat, lng] ring, plus its " +
-        "centroid and area, for mapping and GIS work. Accepts references from the same 31 " +
-        "codes as get_parcel except the United Kingdom, which is coordinates only.",
+        "centroid and area, for mapping and GIS work. Accepts references from the same " +
+        "countries as get_parcel except the United Kingdom, which is coordinates only.",
       inputSchema: {
         reference: z.string().min(1).describe("Official cadastral reference"),
         country: z

@@ -19,8 +19,28 @@ export const COORDINATES_ONLY_MESSAGES: Record<(typeof COORDINATES_ONLY_COUNTRIE
   UK: "United Kingdom parcels can only be looked up by coordinates, and only in Scotland.",
 };
 
-export const ENRICHMENT_COUNTRIES = ["ES", "PV", "NA", "PT", "FR", "IT", "DE"] as const;
-export type EnrichmentCountryCode = (typeof ENRICHMENT_COUNTRIES)[number];
+export const MARKET_COUNTRIES = ["ES", "PV", "NA", "PT", "FR", "IT", "DE"] as const;
+
+export const AGRICULTURE_COUNTRIES = ["ES", "PV", "NA", "PT", "FR", "IT", "DE", "AT", "NL", "CZ", "PL"] as const;
+
+export const SALES_COUNTRIES = ["FR", "LV", "PL"] as const;
+
+export const LAND_VALUE_COUNTRIES = [
+  "AT", "BE", "BG", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "IE", "IT",
+  "LT", "LU", "LV", "NA", "NL", "NO", "PL", "PT", "PV", "SE", "SI", "SK",
+] as const;
+
+export const PLANNING_COUNTRIES = [
+  "AT", "BE", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "IE", "IT", "LT", "LU", "LV", "NA", "NL", "PV",
+] as const;
+
+export const ENERGY_COUNTRIES = ["ES", "PV", "NA", "FR", "IT", "LV"] as const;
+
+export const AREA_COUNTRIES = ["AT", "DE", "ES", "FR", "HR", "IE", "IT", "LV", "NA", "PT", "PV"] as const;
+
+export const FIELD_COUNTRIES = [
+  "AT", "BE", "BG", "CZ", "DE", "DK", "ES", "FI", "FR", "IE", "LV", "NA", "NL", "PL", "PT", "PV", "SE", "SI", "SK",
+] as const;
 
 export const VALUE_HISTORY_COUNTRIES = ["ES", "PV", "NA", "PT", "FR", "IT", "DE", "AT"] as const;
 export type ValueHistoryCountryCode = (typeof VALUE_HISTORY_COUNTRIES)[number];
@@ -461,6 +481,8 @@ export interface SolarData {
   status: string;
   annualProductionKwh: number;
   installableKw: number;
+  potentialKw?: number;
+  mounting?: string;
   annualSavingsEur: number;
   paybackYears: number;
   co2AvoidedKg: number;
@@ -470,6 +492,7 @@ export interface SolarData {
   tiltAngleDeg?: number;
   installationCostEur?: number;
   source?: string;
+  economics?: { note?: string };
 }
 
 export type AgroData = Record<string, unknown>;
@@ -528,6 +551,7 @@ export interface ScoreData {
   availableComponents?: Record<string, boolean>;
   riskFactors?: string[];
   opportunityFactors?: string[];
+  cappedByFloodRisk?: boolean;
 }
 
 export interface ValueHistoryEntry {
@@ -575,6 +599,547 @@ export interface CompareItem {
 export interface CompareData {
   parcels: CompareItem[];
   total: number;
+}
+
+export type Place =
+  | { reference: string; country?: string }
+  | { lat: number; lng: number; country: string };
+
+export interface LicensedSource {
+  id?: string;
+  name: string;
+  basis?: string;
+  territory?: string;
+  year?: number;
+  licence?: string;
+  url?: string;
+  dataDate?: string;
+  updatedOn?: string;
+}
+
+export interface LicensedAnswer {
+  notice?: string;
+  attribution?: string;
+  sources?: LicensedSource[] | null;
+}
+
+export interface OfficialLabel {
+  code?: string;
+  name?: string;
+}
+
+export interface Building {
+  id: string;
+  inRegister?: boolean;
+  use?: string;
+  officialUse?: OfficialLabel;
+  condition?: string;
+  height?: number;
+  floorsAboveGround?: number;
+  floorsBelowGround?: number;
+  yearBuilt?: number;
+  renovationYear?: number;
+  dwellings?: number;
+  footprint?: number;
+  builtArea?: number;
+  shareInside?: number;
+  estimates?: { height?: number; floorsAboveGround?: number };
+  sources: Record<string, string>;
+  geometry?: unknown;
+}
+
+export interface ParcelBuildings extends LicensedAnswer {
+  reference: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+  parcelArea?: number;
+  summary: {
+    buildings: number;
+    notInRegister?: number;
+    footprint: number;
+    coveredShare: number;
+    builtArea?: number;
+    dwellings?: number;
+    floorsAboveGround?: number;
+    height?: number;
+    oldestYear?: number;
+    newestYear?: number;
+    renovationYear?: number;
+  };
+  buildings: Building[] | null;
+}
+
+export interface PlanningLimits {
+  maxFloors?: number;
+  maxHeight?: number;
+  maxFloorAreaRatio?: number;
+  maxSiteCoverage?: number;
+  maxFloorArea?: number;
+  minPlotArea?: number;
+}
+
+export interface PlanningPlan {
+  id: string;
+  name?: string;
+  type?: string;
+  approvedOn?: string;
+  inForceSince?: string;
+  expiresOn?: string;
+}
+
+export interface PlanningZone {
+  id: string;
+  level: string;
+  code: string;
+  name?: string;
+  landClass?: string;
+  use?: string;
+  officialClass?: OfficialLabel;
+  share: number;
+  area?: number;
+  limits?: PlanningLimits;
+  plan?: PlanningPlan;
+  documentUrl?: string;
+}
+
+export interface Planning extends LicensedAnswer {
+  reference?: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+  area?: number;
+  landClasses: Array<{ landClass: string; share: number }> | null;
+  zones: PlanningZone[] | null;
+}
+
+export interface EnergyRatings {
+  mostFrequent?: string;
+  best?: string;
+  worst?: string;
+}
+
+export interface EnergyCertificate {
+  registrationNumber?: string;
+  issuedOn?: string;
+  expiresOn?: string;
+  status?: string;
+  energyRating?: string;
+  emissionsRating?: string;
+  primaryEnergy?: number;
+  emissions?: number;
+  stage?: string;
+  use?: string;
+  area?: number;
+  builtYear?: number;
+  reason?: string;
+  unit?: { reference?: string; stair?: string; floor?: string; door?: string };
+  coveredUnits?: number;
+  linkedBy: string;
+}
+
+export interface Energy extends LicensedAnswer {
+  reference: string;
+  country: string;
+  summary: {
+    certificates: number;
+    units: number;
+    latestIssuedOn?: string;
+    energyRating?: EnergyRatings;
+    emissionsRating?: EnergyRatings;
+  };
+  certificates: EnergyCertificate[] | null;
+}
+
+export type WeatherPeriod = { date: string } | { from: string; to: string };
+
+export type MeasuredWeather = "rainMm" | "maxGustKmh" | "maxTemperatureC" | "minTemperatureC" | "snowDepthCm";
+
+export type EstimatedWeather = "rainMm" | "maxWindKmh" | "maxTemperatureC" | "minTemperatureC";
+
+export interface WeatherHighlight {
+  value: number;
+  date?: string;
+  stationId?: string;
+  days: number;
+}
+
+export interface WeatherDay {
+  date: string;
+  measured: Partial<Record<MeasuredWeather, { value: number; stationId: string }>>;
+  estimated: Partial<Record<EstimatedWeather, number>>;
+}
+
+export interface WeatherStation {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  altitude?: number;
+  distance: number;
+  rainDay: string;
+}
+
+export interface Weather extends LicensedAnswer {
+  reference?: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+  from: string;
+  to: string;
+  measurements: string;
+  summary: {
+    measured: Partial<Record<MeasuredWeather, WeatherHighlight>>;
+    estimated: Partial<Record<EstimatedWeather, WeatherHighlight>>;
+  };
+  days: WeatherDay[] | null;
+  stations: WeatherStation[] | null;
+}
+
+export type GridQuery = { country?: string; radius?: number; minFreeCapacity?: number; limit?: number };
+
+export type GridDirection = "generation" | "demand";
+
+export interface GridCapacity {
+  direction: GridDirection;
+  voltage: number;
+  free: number;
+  occupied?: number;
+  pending?: number;
+  unit: string;
+  reserved: boolean;
+  faultLimited: boolean;
+  dataDate: string;
+}
+
+export interface GridSubstation {
+  id: string;
+  country: string;
+  name?: string;
+  operator?: string;
+  kind?: string;
+  region?: string;
+  municipality?: string;
+  latitude: number;
+  longitude: number;
+  voltages: number[] | null;
+  distance?: number;
+  capacity: GridCapacity[] | null;
+}
+
+export interface GridLine {
+  kind: string;
+  operator?: string;
+  voltages: number[] | null;
+  distance: number;
+  crossesParcel: boolean;
+  lengthInside?: number;
+}
+
+export interface ParcelGrid extends LicensedAnswer {
+  reference: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+  radius: number;
+  nearest: GridSubstation[] | null;
+  nearestWithFreeCapacity: Record<GridDirection, GridSubstation | null>;
+  lines: GridLine[] | null;
+  capacityPublished: boolean;
+}
+
+export type EudrQuery = {
+  country: string;
+  geometry?: "polygon" | "point";
+  producerName?: string;
+  productionPlace?: string;
+};
+
+export interface EudrPlot extends LicensedAnswer {
+  reference: string;
+  country: string;
+  areaHa: number;
+  officialAreaHa?: number;
+  areaCheck: string;
+  shape: { polygons: number; points: number; holesSplit: number; crossingsFixed: boolean };
+  forest: {
+    signal: string;
+    treeCover2020: { areaHa: number; percent: number };
+    treeLossSince2021: { areaHa: number; byYear: Array<{ year: number; areaHa: number }> | null };
+    lastYear: number;
+  };
+  geolocation: unknown;
+}
+
+export interface OfficialLandValue {
+  id: string;
+  pricePerM2: number;
+  date: string;
+  share: number;
+  area?: number;
+  development: string;
+  uses: string[] | null;
+  buildingTypes?: string[];
+  officialUse: string;
+  developmentCharges?: string;
+  urbanRenewal?: string;
+  standardPlot?: {
+    area?: string;
+    depth?: string;
+    width?: string;
+    storeys?: string;
+    floorAreaRatio?: string;
+    siteCoverage?: string;
+    soilIndex?: string;
+    grasslandIndex?: string;
+  };
+  zone?: string;
+  zoneName?: string;
+  municipality?: string;
+  officialSheet?: string;
+}
+
+export interface Farmland {
+  regionCode: string;
+  regionName?: string;
+  prices: Array<{ landType: string; pricePerHa: number; pricePerM2: number; year: number; level: string }> | null;
+  rents: Array<{ landType: string; rentPerHaPerYear: number; year: number; level: string }> | null;
+}
+
+export interface LandValue extends LicensedAnswer {
+  reference?: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+  area?: number;
+  currency: string;
+  officialValues: OfficialLandValue[] | null;
+  farmland?: Farmland;
+}
+
+export const SALE_PROPERTY_TYPES = [
+  "house", "houses", "apartment", "apartments", "commercial", "farm_building", "outbuilding", "land", "new_build",
+  "mixed", "other",
+] as const;
+
+export const SALE_LAND_USES = [
+  "building_land", "farmland", "arable", "grassland", "garden", "orchard", "vineyard", "forest", "moor", "wetland",
+  "water", "ground", "quarry", "transport", "other",
+] as const;
+
+export type SalesQuery = {
+  radius?: number;
+  propertyType?: string[];
+  landUse?: string[];
+  market?: "new" | "resale";
+  from?: string;
+  to?: string;
+  minBuiltArea?: number;
+  maxBuiltArea?: number;
+  minLandArea?: number;
+  maxLandArea?: number;
+  limit?: number;
+};
+
+export interface SalesFigures {
+  sales: number;
+  medianPrice: number;
+  medianPricePerM2: number;
+  lowerQuartilePricePerM2: number;
+  upperQuartilePricePerM2: number;
+}
+
+export interface SalesStatistic extends SalesFigures {
+  propertyType: string;
+  landUse?: string;
+  areaBasis: string;
+  years: Array<SalesFigures & { year: string }> | null;
+}
+
+export interface Sales extends LicensedAnswer {
+  reference?: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+  radius: number;
+  currency: string;
+  soldHere?: { matches: number; sales: Array<{ soldOn: string }> | null };
+  matches: number;
+  statistics: SalesStatistic[] | null;
+  coverage: { from: string; to: string; published: string };
+}
+
+export interface ParcelHolder {
+  id: string;
+  siren?: string;
+  name: string;
+  legalForm: string;
+  type: string;
+  rights: string[] | null;
+}
+
+export interface ParcelCompanies extends LicensedAnswer {
+  reference: string;
+  country: string;
+  companies: ParcelHolder[] | null;
+  dataDate: string;
+}
+
+export const PARCEL_MAIN_USES = [
+  "residential", "industrial", "office", "retail", "hospitality", "sports", "entertainment", "cultural", "healthcare",
+  "religious", "public", "storage", "agricultural", "agroIndustrial", "vacant", "other",
+] as const;
+
+export const PARCEL_SORTS = ["reference", "dwellings", "builtArea", "parcelArea", "yearBuilt", "cropArea"] as const;
+
+export type ParcelSearchPlace = {
+  region?: string;
+  municipality?: string;
+  municipalityCode?: string;
+  postalCode?: string;
+  lat?: number;
+  lng?: number;
+  radius?: number;
+};
+
+export type ParcelLimits = Partial<Record<`min${string}` | `max${string}`, number>>;
+
+export type ParcelFilters = ParcelSearchPlace & ParcelLimits & {
+  mainUse?: string[];
+  landType?: "urban" | "rural";
+  built?: boolean;
+  pool?: boolean;
+  crop?: string[];
+  irrigated?: boolean;
+};
+
+export type ParcelSearchPageQuery = { sort?: string; limit?: number; cursor?: string; lang?: string };
+
+export interface FoundParcel {
+  reference: string;
+  country: string;
+  address?: string;
+  postalCode?: string;
+  municipality?: string;
+  region?: string;
+  ruralPolygon?: string;
+  ruralParcel?: string;
+  placeName?: string;
+  latitude?: number;
+  longitude?: number;
+  landType: string;
+  mainUse?: string;
+  yearBuilt?: number;
+  renovationYear?: number;
+  floors?: number;
+  dwellings: number;
+  units: number;
+  parcelArea?: number;
+  builtArea: number;
+  areaByUse?: Record<string, number>;
+  poolArea?: number;
+  crops?: Array<{ cropCode: string; crop?: string; cropOriginal?: string; area: number }>;
+  matchedCropArea?: number;
+}
+
+export interface ParcelSearchPage extends LicensedAnswer {
+  country: string;
+  count: number;
+  items: FoundParcel[] | null;
+  nextCursor?: string;
+  quotaCut?: boolean;
+  unitsSpent: number;
+  dataDate?: string;
+}
+
+export interface ParcelSearchCount extends LicensedAnswer {
+  country: string;
+  municipalities: number;
+  parcels: number;
+  dwellings: number;
+  builtArea: number;
+  parcelArea?: number;
+  cropArea?: number;
+  unitsForAll: number;
+  dataDate?: string;
+}
+
+export type AreaShape = { lat?: number; lng?: number; radius?: number; bbox?: number[]; polygon?: number[] };
+
+export type AreaQuery = AreaShape & {
+  country: string;
+  geometry: "polygon" | "none";
+  limit?: number;
+  cursor?: string;
+};
+
+export interface ParcelInArea {
+  reference: string;
+  country: string;
+  label?: string;
+  latitude: number;
+  longitude: number;
+  measuredArea?: number;
+  areaInside: number;
+  shareInside?: number;
+  geometryCut?: boolean;
+  geometry?: unknown;
+}
+
+export interface ParcelsInArea extends LicensedAnswer {
+  country: string;
+  area: { shape: string; surface: number };
+  total: number;
+  count: number;
+  items: ParcelInArea[] | null;
+  nextCursor?: string;
+  quotaCut?: boolean;
+  unitsSpent: number;
+}
+
+export type FieldQuery = AreaShape & {
+  country: string;
+  crop?: string[];
+  minAreaHa?: number;
+  maxAreaHa?: number;
+  irrigated?: boolean;
+  organic?: boolean;
+  sort?: "distance" | "area";
+  geometry?: "point" | "polygon";
+  limit?: number;
+  cursor?: string;
+  lang?: string;
+};
+
+export interface CropField {
+  id: string;
+  crop: { group: string; name: string; code: string; officialName?: string };
+  year: number;
+  areaHa: number;
+  latitude: number;
+  longitude: number;
+  distance?: number;
+  irrigated?: boolean;
+  organic?: boolean;
+  sigpac?: string;
+  geometry?: unknown;
+}
+
+export interface CropFieldPage extends LicensedAnswer {
+  country: string;
+  latitude?: number;
+  longitude?: number;
+  radius?: number;
+  bbox?: number[];
+  matches: number;
+  totalAreaHa: number;
+  crops: Array<{ group: string; name: string; fields: number; areaHa: number }> | null;
+  fields: CropField[] | null;
+  count: number;
+  unitsSpent: number;
+  quotaCut?: boolean;
+  nextCursor?: string;
+  landUseOnly?: boolean;
 }
 
 export interface ApiErrorResponse {

@@ -1,5 +1,5 @@
 import { CatastroGPSApiError } from "../client/catastrogps-api.js";
-import type { Quota } from "../types/index.js";
+import type { LicensedAnswer, Quota } from "../types/index.js";
 
 const log = (msg: string) => console.error(`[catastro-gps-mcp] ${msg}`);
 
@@ -17,8 +17,10 @@ const FRIENDLY_MESSAGES: Record<string, string> = {
   RATE_LIMIT_EXCEEDED: "Too many requests. Slow down and retry.",
   UNAUTHORIZED: `Missing or invalid API key. Get one at ${PRICING_URL}`,
   PRO_REQUIRED: `This endpoint needs a developer API key. Get one at ${PRICING_URL}`,
-  KEY_PLAN_001: `Price data (market and value history) is only available on paid API plans. Nothing was charged. Upgrade at ${PRICING_URL}`,
-  MKT_001: "No price can be estimated for this parcel: price data only covers rural land (agricultural parcels in Spain; small agricultural buildings such as sheds, ponds or greenhouses are allowed). Housing, industrial or any other non-agricultural property is not supported, and rural land without a price gives the same answer. Nothing was charged.",
+  MKT_001:
+    "No price can be estimated for this parcel: price data only covers rural land. In Spain the land of a rural " +
+    "parcel is priced whatever stands on it. Urban parcels, rural land without a price and other countries are not " +
+    "priced. Nothing was charged.",
   NOT_FOUND: "Nothing found. Check the reference (or address) and the country code.",
   VALIDATION_ERROR: "Invalid input. Check the reference format for this country.",
   CNV_COVERAGE: "That reference or point is in a country that is not covered yet.",
@@ -31,6 +33,9 @@ const FRIENDLY_MESSAGES: Record<string, string> = {
   MCP_TIMEOUT: "The request timed out. Official cadastres can be slow; try again or raise CATASTROGPS_TIMEOUT.",
   MCP_NETWORK: "Could not reach the CatastroGPS API. Check your connection or CATASTROGPS_API_URL.",
 };
+
+const PLAN_REFUSED = "KEY_PLAN_001";
+const PLAN_REFUSED_ADVICE = "Nothing was charged. Do not call it again with this key: it would get the same answer.";
 
 const BALANCE_EMPTY_MESSAGE =
   `Monthly quota used up and prepaid balance empty: top up at ${TOP_UP_URL} (or upgrade at ${PRICING_URL}).`;
@@ -62,6 +67,8 @@ type ToolResult = {
   isError?: true;
 };
 
+export type ToolError = ToolResult & { isError: true };
+
 export function quotaSummary(quota: Quota | undefined): Record<string, unknown> | undefined {
   if (!quota) return undefined;
   const summary = compact({
@@ -87,16 +94,19 @@ export function jsonResult(value: unknown, quota?: Quota): ToolResult {
   return { content: [{ type: "text" as const, text: JSON.stringify(payload, null, 2) }] };
 }
 
-export function errorResult(code: string, message: string, details?: unknown): ToolResult & { isError: true } {
+export function errorResult(code: string, message: string, details?: unknown): ToolError {
   const text = details === undefined
     ? `${code}: ${message}`
     : `${code}: ${message}\n${JSON.stringify(details, null, 2)}`;
   return { content: [{ type: "text" as const, text }], isError: true };
 }
 
-export function handleToolError(error: unknown): ToolResult & { isError: true } {
+export function handleToolError(error: unknown): ToolError {
   if (error instanceof CatastroGPSApiError) {
     log(`API error: ${error.code} (${error.status})`);
+    if (error.code === PLAN_REFUSED) {
+      return errorResult(error.code, `${error.message}\n${PLAN_REFUSED_ADVICE}`);
+    }
     const friendly = friendlyMessageForError(error);
     const base = friendly ? `${friendly} (${error.message})` : error.message;
     const message = error.resetsAt ? `${base} Quota resets at ${error.resetsAt}.` : base;
@@ -113,6 +123,35 @@ export function compact<T extends Record<string, unknown>>(value: T): Partial<T>
   ) as Partial<T>;
 }
 
+export function fromPlan(plan: "Developer" | "Startup"): string {
+  return `From the ${plan} plan: with a lower plan it answers KEY_PLAN_001 and nothing is charged.`;
+}
+
+export function firstOf<T>(items: readonly T[] | null | undefined, max: number): { shown: T[]; leftOut?: number } {
+  const all = items ?? [];
+  return { shown: all.slice(0, max), leftOut: all.length > max ? all.length - max : undefined };
+}
+
+export function notListed(total: number, listed: number): number | undefined {
+  return total > listed ? total - listed : undefined;
+}
+
+export function credits(answer: LicensedAnswer): Record<string, unknown> {
+  return compact({
+    notice: answer.notice,
+    attribution: answer.attribution,
+    sources: answer.sources?.map((source) => compact({
+      name: source.name,
+      basis: source.basis,
+      territory: source.territory,
+      year: source.year,
+      licence: source.licence,
+      url: source.url,
+      data_date: source.dataDate ?? source.updatedOn,
+    })),
+  });
+}
+
 const REFERENCE_ONLY_SITE_COUNTRIES: readonly string[] = ["ES", "PV", "NA", "PT", "FR", "IT", "DE"];
 
 export type SitePoint = { lat: number; lng: number };
@@ -121,7 +160,7 @@ export function sitePoint(
   country: string | undefined,
   latitude: number | undefined,
   longitude: number | undefined,
-): { point?: SitePoint; error?: ToolResult & { isError: true } } {
+): { point?: SitePoint; error?: ToolError } {
   if ((latitude === undefined) !== (longitude === undefined)) {
     return { error: errorResult("MCP_003", "Pass both 'latitude' and 'longitude', or neither.") };
   }

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
-import { ENRICHMENT_COUNTRIES } from "../types/index.js";
+import { REFERENCE_COUNTRIES } from "../types/index.js";
 import { handleToolError, jsonResult } from "./shared.js";
 
 export function registerGetSolar(server: McpServer, client: CatastroGPSClient): void {
@@ -10,15 +10,16 @@ export function registerGetSolar(server: McpServer, client: CatastroGPSClient): 
     {
       title: "Get Solar Potential",
       description:
-        "Estimate the photovoltaic potential of a parcel from PVGIS (European Commission JRC): " +
-        "installable kWp, yearly production, savings, payback, CO2 avoided, optimal tilt and orientation. " +
-        "Available for Spain (ES, PV, NA), Portugal, France, Italy and Germany.",
+        "Photovoltaic potential of a parcel: yearly production, savings, payback, CO2 avoided, optimal tilt and " +
+        "orientation. installable_kwp is the installation the figures are for, and potential_kwp the largest one " +
+        "that fits; mounting says roof or ground. An indicative estimate, not an offer. Works in every country that " +
+        "get_parcel serves by reference. Costs 1 unit, 0 when available is false.",
       inputSchema: {
         reference: z.string().min(1).describe("Official cadastral reference"),
         country: z
-          .enum(ENRICHMENT_COUNTRIES)
+          .enum(REFERENCE_COUNTRIES)
           .optional()
-          .describe("Optional country code: ES, PV, NA, PT, FR, IT or DE. Omit to auto-detect."),
+          .describe("Optional country code. Omit to auto-detect."),
       },
     },
     async ({ reference, country }) => {
@@ -28,6 +29,8 @@ export function registerGetSolar(server: McpServer, client: CatastroGPSClient): 
           available: d.available,
           status: d.status,
           installable_kwp: d.installableKw,
+          potential_kwp: d.potentialKw ?? null,
+          mounting: d.mounting ?? null,
           production_kwh_year: d.annualProductionKwh,
           savings_eur_year: d.annualSavingsEur,
           payback_years: d.paybackYears,
@@ -37,6 +40,7 @@ export function registerGetSolar(server: McpServer, client: CatastroGPSClient): 
           solar_grade: d.solarGrade,
           optimal_orientation: d.optimalOrientation ?? null,
           optimal_tilt_deg: d.tiltAngleDeg ?? null,
+          note: d.economics?.note ?? null,
           source: d.source ?? "PVGIS",
         }, quota);
       } catch (error) {
