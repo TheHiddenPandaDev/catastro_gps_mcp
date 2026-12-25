@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1 (2026-12-25)
+
+- Sweden answers with its official farm blocks (Jordbruksverket, `SEJB…`), by point or by reference: the licence of the Swedish cadastre does not cover the API. The coverage is now 27 full cadastres, and partial in Sweden and Scotland.
+
 ## 2.3.0 (2026-12-25)
 
 Twelve new tools. They need a paid plan: with a lower one they answer `KEY_PLAN_001` with the plan they need, and nothing is charged.

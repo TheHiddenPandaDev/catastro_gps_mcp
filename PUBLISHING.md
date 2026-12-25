@@ -1,22 +1,22 @@
 # Publicar el MCP y los SDKs — checklist para Dani
 
-## Versión 2.3.0 (sin publicar): doce herramientas nuevas
+## Versión 2.3.1: doce herramientas nuevas y Suecia por bloques agrícolas
 
 Edificios, planeamiento, certificado energético, tiempo de un día, red eléctrica, EUDR, valor oficial del suelo, ventas
 cercanas, empresas de una parcela francesa y tres búsquedas (parcelas por filtros, recintos por cultivo, parcelas dentro
 de un área). Incluye lo de 2.2.3, que no llegó a npm ni al registro.
 
-**Primero la API.** Estas rutas no existen en producción hasta que salga la entrega conjunta: el MCP no se publica antes.
-Orden: API en producción y comprobada → `catastrogps@2.6.0` (npm y PyPI) y tag `go/v2.6.0` → `parcelgps@2.6.0` →
-`catastro-gps-mcp@2.3.0` en npm → `mcp-publisher login dns …`, `mcp-publisher validate` y `mcp-publisher publish` →
+**Primero la API** (publicada el 25-dic, v1684 a v1689). Orden: API en producción y comprobada → `catastrogps@2.6.1` (npm y PyPI) y tag `go/v2.6.1` → `parcelgps@2.6.1` →
+`catastro-gps-mcp@2.3.1` en npm → `mcp-publisher login dns …`, `mcp-publisher validate` y `mcp-publisher publish` →
 `flyctl deploy --remote-only` del servidor remoto.
 
 Al publicar:
 
-- Poner la fecha en `CHANGELOG.md` (`2.3.0 (unreleased)`).
+- **Estado el 25-dic-2026:** la API y el servidor remoto están publicados y PyPI también; faltan npm (los tres paquetes) y el
+  registro oficial, que piden la sesión de Dani, y el tag de Go.
 - El tiempo de espera por defecto pasa de 20 a 30 segundos. Quien lo tenga escrito en su configuración no nota nada.
 - Glama relee GitHub, pero la ficha y el conector «Parcel GPS» se rellenaron a mano con la cifra vieja de países: hay que
-  dejarlos en «28 European countries, and partial in Scotland».
+  dejarlos en «27 European countries, and partial in Sweden and Scotland».
 
 ## Versión 2.2.3 (18-nov-2026): Suecia completa, cifra pública 28
 

@@ -1,8 +1,8 @@
 {
   "name": "catastro-gps-mcp",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "mcpName": "com.parcelgps/catastro-gps",
-  "description": "MCP server for the official cadastre of 28 European countries (including the Basque Country and Navarre foral cadastres), and partial in Scotland: parcels by reference, coordinates, address or filters, outlines, dwellings, buildings, planning zones, energy certificates, past weather, electricity grid, EUDR plots, land prices, nearby sales, fields by crop, terrain, ground motion, solar and score",
+  "description": "MCP server for the official cadastre of 27 European countries (including the Basque Country and Navarre foral cadastres), and partial in Sweden and Scotland: parcels by reference, coordinates, address or filters, outlines, dwellings, buildings, planning zones, energy certificates, past weather, electricity grid, EUDR plots, land prices, nearby sales, fields by crop, terrain, ground motion, solar and score",
   "author": "The Hidden Panda <soporte@catastrogps.es>",
   "license": "MIT",
   "type": "module",
