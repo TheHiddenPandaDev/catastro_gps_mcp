@@ -2,6 +2,8 @@ import type {
   Quota,
   ServerConfig,
   ApiResponse,
+  BuildingPermits,
+  BuildingPermitsQuery,
   ParcelData,
   PolygonData,
   SolarData,
@@ -327,6 +329,10 @@ export class CatastroGPSClient {
 
   async getCropHistory(reference: string, query: CropHistoryQuery = {}): Promise<ApiResponse<CropHistory>> {
     return this.send("GET", this.parcelPath(reference, "/crop-history"), { ...query });
+  }
+
+  async getBuildingPermits(place: Place, query: BuildingPermitsQuery = {}): Promise<ApiResponse<BuildingPermits>> {
+    return this.about(place, "building-permits", query);
   }
 
   async getWeather(place: Place, period: WeatherPeriod): Promise<ApiResponse<Weather>> {

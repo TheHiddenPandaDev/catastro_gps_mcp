@@ -1,5 +1,10 @@
 # Publicar el MCP y los SDKs — checklist para Dani
 
+## Versión 2.5.0 (28-dic-2026): permisos de obra de Francia
+
+Herramienta nueva `get_building_permits` y siete herramientas que pasan al plan Growth. Sustituye a la 2.4.0, que nunca llegó
+a npm ni al registro: los pasos de abajo valen igual, con `catastro-gps-mcp@2.5.0`.
+
 ## Versión 2.4.0 (28-dic-2026): historial de cultivos
 
 Herramienta nueva `get_crop_history`; relieve y movimiento del suelo solo con la referencia; Luxemburgo en `search_area`.

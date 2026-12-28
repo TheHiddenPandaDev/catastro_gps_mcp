@@ -24,6 +24,7 @@ describe("MCP tools", () => {
       "compare_parcels",
       "get_agriculture",
       "get_boundaries",
+      "get_building_permits",
       "get_buildings",
       "get_crop_catalog",
       "get_crop_history",
@@ -682,7 +683,7 @@ describe("MCP tools", () => {
     const { tools } = await client.listTools();
     const strict = tools.filter(({ description }) => description?.includes("From the "));
 
-    expect(strict).toHaveLength(13);
+    expect(strict).toHaveLength(14);
     for (const { name } of strict) {
       const result = await client.callTool({ name, arguments: { made_up: 1 } });
       expect(result.isError).toBe(true);

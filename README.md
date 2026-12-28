@@ -100,7 +100,7 @@ Use the same `npx -y catastro-gps-mcp` command with `CATASTROGPS_API_KEY` in the
 | `get_investment_score` | Score 0-100 with a rating and qualitative factor levels (high / medium / low / not available) | Every country by reference |
 | `compare_parcels` | Two or three parcels side by side: location, solar, agriculture, score | ES, PT, FR, IT, DE (not PV or NA) |
 
-### From the Developer or the Startup plan
+### From the Developer, the Startup or the Growth plan
 
 With a lower plan these tools answer `KEY_PLAN_001` with the plan they need, and nothing is charged.
 
@@ -114,13 +114,14 @@ With a lower plan these tools answer `KEY_PLAN_001` with the plan they need, and
 | `get_planning` | Planning zones the parcel touches, with the share in each one, the class of the land, the plan and its official document. Building limits where they are published as data | ES, PV, NA, FR, BE, NL, LU, IE, DK, EE, LT, AT, CY; in part DE, IT, CZ, FI and LV | Startup | 1 |
 | `get_energy_certificates` | Energy certificates of a parcel, a building or a dwelling: letters, consumption, emissions, dates | ES (12 regions), PV, NA, FR since July 2021, LV since 2013, IT (Piedmont) | Startup | 1 |
 | `get_past_weather` | Rain, strongest gust, temperatures and snow of a finished day or a period of up to 31 days, as the closest official stations measured them, and a model estimate apart | Every country, and Scotland by point. Measured in AT, BE, CH, CZ, DE, DK, EE, FI, FR, IS, LI, LU, LV, NL, NO, SE and Catalonia; estimated in the rest | Startup | 1 |
-| `get_crop_history` | What farmers declared on the parcel each year for EU farm aid: main crop, every other one with its area, how often each came back, and since when it is permanent grassland | AT, BE (Wallonia), FR and SE since 2015, FI since 2021, PT since 2023 | Startup | 1 for the whole history |
-| `get_electricity_grid` | Nearest substations and power lines, whether a line crosses the parcel, and the nearest substation with free capacity | Every country by reference; free capacity in ES and DK | Startup | 1 |
-| `get_eudr_plot` | Plot for the EU Deforestation Regulation: geolocation file and trees lost since 2021 | Every country by reference | Startup | 5 |
-| `search_parcels` | Spanish parcels by use, year, dwellings, floors, areas, pool or crop, in a province, a municipality, a postcode or a circle | ES (not PV or NA) | Startup | 1 for the count + 5 per parcel listed |
-| `search_fields` | Fields where farmers declared a crop, around a point or in a rectangle, with the total area of each crop | AT, BE, BG, CZ, DE (six states), DK, ES with PV and NA, FI, FR, IE, LV, NL, PL, PT, SE, SI, SK | Startup | 1 per field listed |
-| `search_area` | Every parcel inside a circle, a rectangle or a polygon of up to 10 km², and how much of it lies inside | ES with PV and NA, FR, IT, PT, IE, AT, HR, LV, LU, DE (North Rhine-Westphalia, Brandenburg) | Startup | 1 per parcel listed |
-| `get_parcel_companies` | Companies and public bodies with a right on a French parcel, with their SIREN. Never people | FR | Startup | 1 |
+| `get_crop_history` | What farmers declared on the parcel each year for EU farm aid: main crop, every other one with its area, how often each came back, and since when it is permanent grassland | AT, BE (Wallonia), FR and SE since 2015, FI since 2021, PT since 2023 | Growth | 1 for the whole history |
+| `get_building_permits` | Building permits, prior declarations, land developments and demolitions granted on the parcel and around it: works, homes, floor area, dates, state, address and the company that applied. Never a private person | FR since 2013 | Growth | 1 for up to 20 permits |
+| `get_electricity_grid` | Nearest substations and power lines, whether a line crosses the parcel, and the nearest substation with free capacity | Every country by reference; free capacity in ES and DK | Growth | 1 |
+| `get_eudr_plot` | Plot for the EU Deforestation Regulation: geolocation file and trees lost since 2021 | Every country by reference | Growth | 5 |
+| `search_parcels` | Spanish parcels by use, year, dwellings, floors, areas, pool or crop, in a province, a municipality, a postcode or a circle | ES (not PV or NA) | Growth | 1 for the count + 5 per parcel listed |
+| `search_fields` | Fields where farmers declared a crop, around a point or in a rectangle, with the total area of each crop | AT, BE, BG, CZ, DE (six states), DK, ES with PV and NA, FI, FR, IE, LV, NL, PL, PT, SE, SI, SK | Growth | 1 per field listed |
+| `search_area` | Every parcel inside a circle, a rectangle or a polygon of up to 10 km², and how much of it lies inside | ES with PV and NA, FR, IT, PT, IE, AT, HR, LV, LU, DE (North Rhine-Westphalia, Brandenburg) | Growth | 1 per parcel listed |
+| `get_parcel_companies` | Companies and public bodies with a right on a French parcel, with their SIREN. Never people | FR | Growth | 1 |
 
 "Every country by reference" means the 27 countries with a full cadastre, and Sweden with the reference of a farm block (`SEJB…`): the licence of the Swedish cadastre does not cover the API. In Scotland a parcel is found by coordinates only.
 
@@ -141,6 +142,7 @@ With a lower plan these tools answer `KEY_PLAN_001` with the plan they need, and
 - **`get_planning`** is information: only the municipality can certify what may be built.
 - **`get_energy_certificates`** reads the open registers: a dwelling without a certificate here may still have one.
 - **`get_past_weather`** keeps two blocks apart. `measured` comes from official stations, with their name and distance. `estimated` comes from a model with cells of about 50 km: it is never a measurement, and its wind is an hourly mean, not a gust. Neither of them is an official certificate.
+- **`get_building_permits`** has the permits that create homes or business floor area, land developments and demolitions. Refused and pending applications and small works are not published, and town halls report late when works start and end.
 - **`get_crop_history`** is what farmers declared, measured over the outline of the parcel. A year `notDeclared` means that nobody asked for farm aid for that land, not that nothing was grown. It is not an official certificate and never names anyone.
 - **`get_eudr_plot`** is a satellite screening to help with the due diligence. The operator signs the statement and answers for it.
 - **`get_investment_score`** looks at natural hazards, farming, nearby services, solar power and recent sales, each where there is official data for it. You get the score, the rating and qualitative factor levels, never the weights. `risk` says how much risk there is, so `low` is good.
@@ -267,7 +269,7 @@ Errors come back as a code plus a sentence the agent can act on, for example:
 ```text
 CNV_COVERAGE: That reference or point is in a country that is not covered yet.
 SERVICE_UNAVAILABLE: The official cadastre for this country is not responding. Try again in a few minutes.
-KEY_PLAN_001: This needs the Startup plan or a higher one: Electricity grid (substations, lines and free connection capacity). See https://parcelgps.com/developers#plans
+KEY_PLAN_001: This needs the Growth plan or a higher one: Electricity grid (substations, lines and free connection capacity). See https://parcelgps.com/developers#plans
 KEY_AUTH_004: Monthly quota used up and prepaid balance empty: top up at https://parcelgps.com/app/developer (or upgrade at https://www.parcelgps.com/developers).
 ```
 

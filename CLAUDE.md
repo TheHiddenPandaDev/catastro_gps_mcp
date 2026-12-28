@@ -43,8 +43,8 @@ mcp/
       get-land-value.ts / get-nearby-sales.ts → Tools del plan Developer: valor oficial del suelo, ventas (solo totales)
       get-buildings.ts / get-planning.ts / get-energy-certificates.ts / get-past-weather.ts / get-crop-history.ts /
         get-electricity-grid.ts /
-        get-eudr-plot.ts / get-parcel-companies.ts → Tools del plan Startup sobre una parcela
-      search-parcels.ts / search-fields.ts / search-area.ts → Tools del plan Startup que buscan
+        get-eudr-plot.ts / get-parcel-companies.ts / get-building-permits.ts → Tools de Growth sobre una parcela
+      search-parcels.ts / search-fields.ts / search-area.ts → Tools del plan Growth que buscan
       place.ts                 → Entradas comunes de lugar: parcela o punto con país, rectángulo, y sus errores
       shared.ts                → Errores, cuota, créditos (`notice`, `attribution`, `sources`) y recorte de listas
     version.ts                 → Versión única (package.json, server.json, manifest.json, smithery.yaml la repiten; un test lo vigila)
@@ -106,13 +106,14 @@ reintenta. Las cuatro que admiten punto van por `/v1/search/...` y piden `countr
 | `get_planning` | `GET /v1/parcels/:ref/planning` · `/v1/search/planning` | ES, PV, NA, FR, BE, NL, LU, IE, DK, EE, LT, AT, CY; en parte DE, IT, CZ, FI, LV. Máximo 10 zonas | Startup | 1 |
 | `get_energy_certificates` | `GET /v1/parcels/:ref/energy` | ES, PV, NA, FR, LV, IT (Piamonte). Máximo 10 certificados | Startup | 1 |
 | `get_past_weather` | `GET /v1/parcels/:ref/weather` · `/v1/search/weather` | Todos; UK solo por punto. `measured` (estación oficial) y `estimated` (modelo) siempre separados | Startup | 1 |
-| `get_crop_history` | `GET /v1/parcels/:ref/crop-history` | AT, BE (Valonia), FI, FR, PT, SE. `from_year`/`to_year` van como `from`/`to`; 5 cultivos por año como mucho | Startup | 1 |
-| `get_electricity_grid` | `GET /v1/parcels/:ref/grid` | Todos menos UK; capacidad libre en ES y DK | Startup | 1 |
-| `get_eudr_plot` | `GET /v1/parcels/:ref/eudr` | Todos menos UK; `country` obligatorio porque se escribe en el fichero. El fichero va si tiene 100 puntos o menos, o con `full_geolocation` | Startup | 5 |
-| `search_parcels` | `GET /v1/search/parcels/count` y después `/v1/search/parcels` | ES sin PV ni NA | Startup | 1 + 5 por parcela |
-| `search_fields` | `GET /v1/search/fields` | Los de `FIELD_COUNTRIES` | Startup | 1 por recinto |
-| `search_area` | `GET /v1/search/area` (con `geometry=none`) | Los de `AREA_COUNTRIES` | Startup | 1 por parcela |
-| `get_parcel_companies` | `GET /v1/parcels/:ref/companies?country=FR` | FR | Startup | 1 |
+| `get_crop_history` | `GET /v1/parcels/:ref/crop-history` | AT, BE (Valonia), FI, FR, PT, SE. `from_year`/`to_year` van como `from`/`to`; 5 cultivos por año como mucho | Growth | 1 |
+| `get_building_permits` | `GET /v1/parcels/:ref/building-permits` · `/v1/search/building-permits` | FR. Solo empresas y organismos, nunca particulares; 20 permisos como mucho por llamada | Growth | 1 |
+| `get_electricity_grid` | `GET /v1/parcels/:ref/grid` | Todos menos UK; capacidad libre en ES y DK | Growth | 1 |
+| `get_eudr_plot` | `GET /v1/parcels/:ref/eudr` | Todos menos UK; `country` obligatorio porque se escribe en el fichero. El fichero va si tiene 100 puntos o menos, o con `full_geolocation` | Growth | 5 |
+| `search_parcels` | `GET /v1/search/parcels/count` y después `/v1/search/parcels` | ES sin PV ni NA | Growth | 1 + 5 por parcela |
+| `search_fields` | `GET /v1/search/fields` | Los de `FIELD_COUNTRIES` | Growth | 1 por recinto |
+| `search_area` | `GET /v1/search/area` (con `geometry=none`) | Los de `AREA_COUNTRIES` | Growth | 1 por parcela |
+| `get_parcel_companies` | `GET /v1/parcels/:ref/companies?country=FR` | FR | Growth | 1 |
 
 Sin tool a propósito: lotes (`/v1/batch`) y mapas (`/v1/tiles`), que son para programas y no para una conversación.
 

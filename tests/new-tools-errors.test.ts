@@ -11,7 +11,7 @@ type NewTool = {
   badInput: string;
   notCovered: string;
   sourceDown: string;
-  plan: "Developer" | "Startup";
+  plan: "Developer" | "Startup" | "Growth";
 };
 
 const PARCEL = { reference: "R", country: "FR" };
@@ -25,24 +25,26 @@ const TOOLS: NewTool[] = [
     plan: "Startup" },
   { name: "get_past_weather", args: { ...PARCEL, date: "2025-07-03" }, badInput: "WTH_004", notCovered: "WTH_003",
     sourceDown: "WTH_500", plan: "Startup" },
+  { name: "get_building_permits", args: PARCEL, badInput: "PRM_001", notCovered: "PRM_003", sourceDown: "PRM_500",
+    plan: "Growth" },
   { name: "get_crop_history", args: PARCEL, badInput: "CRH_002", notCovered: "CRH_003", sourceDown: "CRH_500",
-    plan: "Startup" },
+    plan: "Growth" },
   { name: "get_electricity_grid", args: PARCEL, badInput: "GRD_001", notCovered: "GRD_003", sourceDown: "GRD_500",
-    plan: "Startup" },
+    plan: "Growth" },
   { name: "get_eudr_plot", args: PARCEL, badInput: "EUD_002", notCovered: "EUD_003", sourceDown: "EUD_500",
-    plan: "Startup" },
+    plan: "Growth" },
   { name: "get_land_value", args: PARCEL, badInput: "LVL_001", notCovered: "LVL_003", sourceDown: "LVL_500",
     plan: "Developer" },
   { name: "get_nearby_sales", args: PARCEL, badInput: "SAL_002", notCovered: "SAL_005", sourceDown: "SAL_500",
     plan: "Developer" },
   { name: "get_parcel_companies", args: { reference: "R" }, badInput: "CMP_001", notCovered: "CMP_003",
-    sourceDown: "CMP_500", plan: "Startup" },
+    sourceDown: "CMP_500", plan: "Growth" },
   { name: "search_parcels", args: { region: "Jaén" }, badInput: "FND_004", notCovered: "FND_003",
-    sourceDown: "FND_500", plan: "Startup" },
+    sourceDown: "FND_500", plan: "Growth" },
   { name: "search_fields", args: { country: "ES", latitude: 42.46, longitude: -2.45 }, badInput: "FLD_001",
-    notCovered: "FLD_003", sourceDown: "FLD_500", plan: "Startup" },
+    notCovered: "FLD_003", sourceDown: "FLD_500", plan: "Growth" },
   { name: "search_area", args: { country: "ES", latitude: 40.2, longitude: -5.1, radius_m: 60 }, badInput: "ARA_001",
-    notCovered: "ARA_002", sourceDown: "ARA_500", plan: "Startup" },
+    notCovered: "ARA_002", sourceDown: "ARA_500", plan: "Growth" },
 ];
 
 describe("errors of the tools of the paid plans", () => {

@@ -66,7 +66,7 @@ export function registerGetElectricityGrid(server: McpServer, client: CatastroGP
         "substation with free capacity to feed power in (generation) and to draw it (demand). Substations and " +
         "lines in 28 European countries, by reference (in Sweden, of a farm block); free capacity only in Spain " +
         "(distribution grid, updated every month) and Denmark. Distances are straight lines. The capacity is " +
-        `indicative: only the access permit of the network operator confirms it. ${fromPlan("Startup")} ` +
+        `indicative: only the access permit of the network operator confirms it. ${fromPlan("Growth")} ` +
         "Costs 1 unit.",
       inputSchema: z.object({
         reference: z.string().min(1).describe("Official cadastral reference"),

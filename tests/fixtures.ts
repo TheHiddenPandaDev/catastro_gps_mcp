@@ -102,6 +102,40 @@ export const ENERGY = {
   sources: [{ ...SOURCE, updatedOn: "2026-12-16", latestCertificate: "2026-10-30" }],
 };
 
+export const BUILDING_PERMITS = {
+  reference: "34172000SE0104",
+  country: "FR",
+  latitude: 43.5974,
+  longitude: 3.9086,
+  radius: 250,
+  onParcel: {
+    matches: 1,
+    permits: [{
+      id: "PC03417224X0001", type: "building_permit", status: "started", work: "new_build", use: "housing",
+      filedOn: "2024", authorisedOn: "2025-06-18", startedOn: "2026-01-19", dwellings: 253, newArea: 8018, storeys: 12,
+      landArea: 1751, company: { name: "EXAMPLE PROMOTION", siren: "123456782", activity: "41.10A" },
+      references: ["34172000SE0104"], address: "20 RUE MAIA PLISSETSKAIA", municipality: "Montpellier",
+      position: "parcel", latitude: 43.5974, longitude: 3.9086,
+    }],
+  },
+  matches: 18,
+  nearby: [{
+    id: "PD03417225X0002", type: "demolition_permit", status: "authorised", authorisedOn: "2025-07-01",
+    demolishedArea: 300, references: ["A1", "A2", "A3", "A4", "A5", "A6", "A7"], position: "approximate", distance: 24,
+  }],
+  nextCursor: "k",
+  summary: {
+    dwellings: 895,
+    newArea: 60676,
+    types: [{ name: "building_permit", permits: 13, dwellings: 895, newArea: 60676 }],
+    statuses: [{ name: "started", permits: 5, dwellings: 391, newArea: 18363 }],
+    uses: [],
+    years: [],
+  },
+  coverage: { from: "2013-01-01", to: "2026-10-31", published: "2026-11-27" },
+  ...CREDITS,
+};
+
 export const CROP_HISTORY = {
   reference: "25101C0194/00C000",
   country: "BE",

@@ -147,7 +147,7 @@ export function registerSearchParcels(server: McpServer, client: CatastroGPSClie
         "1980 in Zaragoza, or olive groves of more than 5 hectares in Jaén. Say where to search: a province, a " +
         "municipality, a postcode or a circle. Spain only, without the Basque Country and Navarre. total counts " +
         "every parcel that matches; parcels lists the first ones and parcels_left_out says how many are missing. " +
-        `No owner names. ${fromPlan("Startup")} Costs ${COUNT_UNITS} unit for the count plus 5 units per parcel ` +
+        `No owner names. ${fromPlan("Growth")} Costs ${COUNT_UNITS} unit for the count plus 5 units per parcel ` +
         "listed; limit=0 only counts.",
       inputSchema: z.object({
         region: z.string().min(1).optional().describe("Province: name (Jaén) or two-digit code (23)"),

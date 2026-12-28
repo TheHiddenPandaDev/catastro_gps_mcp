@@ -2,9 +2,9 @@
   "manifest_version": "0.3",
   "name": "catastro-gps-mcp",
   "display_name": "Catastro GPS",
-  "version": "2.4.0",
-  "description": "The official cadastre of 27 European countries (including the Basque Country and Navarre foral cadastres), and partial in Sweden and Scotland: parcels by reference, coordinates, address or filters, outlines, dwellings, buildings, planning zones, energy certificates, past weather, crop history, electricity grid, EUDR plots, land prices, nearby sales, crops, terrain, ground motion, solar and score.",
-  "long_description": "One API key for official cadastral data from the full cadastre of 27 European countries, including the Basque Country and Navarre foral cadastres, by cadastral reference and by coordinates (Germany: 15 of 16 Lander, not Bavaria; Portugal: not Lisbon, Porto or Coimbra; Ireland: registered land), plus Sweden by farm blocks and Scotland by coordinates; every parcel names its official source and licence. Look up parcels by reference or coordinates, turn a postal address into ranked parcels, list every dwelling of a Spanish building, get parcel outlines as GeoJSON, read relief, protected areas, ERA5-Land climate normals and satellite ground motion (EGMS), estimate solar and agricultural potential, and score and compare parcels. With a paid plan, also read the buildings on a parcel, its planning zones, its energy certificates, the weather of any past day, the crops of every year, the electricity grid around it, its official land value and what nearby properties sold for; check a plot for the EU Deforestation Regulation; find Spanish parcels by filters, fields by crop and every parcel inside an area; and see which companies hold a French parcel. Every result carries your remaining monthly quota and prepaid balance. Free tier: 25 calls per month, and failed lookups are not charged.",
+  "version": "2.5.0",
+  "description": "The official cadastre of 27 European countries (including the Basque Country and Navarre foral cadastres), and partial in Sweden and Scotland: parcels by reference, coordinates, address or filters, outlines, dwellings, buildings, planning zones, energy certificates, past weather, crop history, building permits, electricity grid, EUDR plots, land prices, nearby sales, crops, terrain, ground motion, solar and score.",
+  "long_description": "One API key for official cadastral data from the full cadastre of 27 European countries, including the Basque Country and Navarre foral cadastres, by cadastral reference and by coordinates (Germany: 15 of 16 Lander, not Bavaria; Portugal: not Lisbon, Porto or Coimbra; Ireland: registered land), plus Sweden by farm blocks and Scotland by coordinates; every parcel names its official source and licence. Look up parcels by reference or coordinates, turn a postal address into ranked parcels, list every dwelling of a Spanish building, get parcel outlines as GeoJSON, read relief, protected areas, ERA5-Land climate normals and satellite ground motion (EGMS), estimate solar and agricultural potential, and score and compare parcels. With a paid plan, also read the buildings on a parcel, its planning zones, its energy certificates, the weather of any past day, the crops of every year, the building permits of France, the electricity grid around it, its official land value and what nearby properties sold for; check a plot for the EU Deforestation Regulation; find Spanish parcels by filters, fields by crop and every parcel inside an area; and see which companies hold a French parcel. Every result carries your remaining monthly quota and prepaid balance. Free tier: 25 calls per month, and failed lookups are not charged.",
   "author": {
     "name": "The Hidden Panda",
     "email": "soporte@catastrogps.es",
@@ -141,15 +141,19 @@
     },
     {
       "name": "get_crop_history",
-      "description": "What farmers declared on a parcel each year since 2015: main crop, areas and rotation, in AT, BE (Wallonia), FI, FR, PT and SE (Startup plan)"
+      "description": "What farmers declared on a parcel each year since 2015: main crop, areas and rotation, in AT, BE (Wallonia), FI, FR, PT and SE (Growth plan)"
+    },
+    {
+      "name": "get_building_permits",
+      "description": "Building permits granted in France since 2013 on a parcel and around it: works, homes, floor area, state, address and the company that applied (Growth plan)"
     },
     {
       "name": "get_electricity_grid",
-      "description": "Nearest substations and power lines, and free capacity in ES and DK (Startup plan)"
+      "description": "Nearest substations and power lines, and free capacity in ES and DK (Growth plan)"
     },
     {
       "name": "get_eudr_plot",
-      "description": "Geolocation file and tree loss since 2021 of a plot, for the EU Deforestation Regulation (Startup plan)"
+      "description": "Geolocation file and tree loss since 2021 of a plot, for the EU Deforestation Regulation (Growth plan)"
     },
     {
       "name": "get_land_value",
@@ -161,19 +165,19 @@
     },
     {
       "name": "search_parcels",
-      "description": "Spanish parcels by use, year, dwellings, areas, pool or crop (Startup plan)"
+      "description": "Spanish parcels by use, year, dwellings, areas, pool or crop (Growth plan)"
     },
     {
       "name": "search_fields",
-      "description": "Fields by declared crop around a point or in a rectangle, with the total area (Startup plan)"
+      "description": "Fields by declared crop around a point or in a rectangle, with the total area (Growth plan)"
     },
     {
       "name": "search_area",
-      "description": "Every parcel inside a circle, a rectangle or a polygon of up to 10 km² (Startup plan)"
+      "description": "Every parcel inside a circle, a rectangle or a polygon of up to 10 km² (Growth plan)"
     },
     {
       "name": "get_parcel_companies",
-      "description": "Companies and public bodies with a right on a French parcel (Startup plan)"
+      "description": "Companies and public bodies with a right on a French parcel (Growth plan)"
     }
   ],
   "user_config": {

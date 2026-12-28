@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import {
+  BUILDING_PERMITS,
   BUILDINGS,
   CREDITS,
   ENERGY,
@@ -181,6 +182,62 @@ describe("tools about one parcel", () => {
       const { body } = await answer("get_planning", { reference: "R" }, { ...PLANNING, landClasses: [], zones: [] });
 
       expect(body).toMatchObject({ land_classes: [], zones: [], notice: CREDITS.notice });
+    });
+  });
+
+  describe("get_building_permits", () => {
+    it("tells the permits of the parcel, the ones around it and the totals", async () => {
+      const { body, url } = await answer("get_building_permits", { reference: "34172000SE0104" }, BUILDING_PERMITS);
+
+      expect(url.pathname).toBe("/v1/parcels/34172000SE0104/building-permits");
+      expect(Object.fromEntries(url.searchParams)).toEqual({ limit: "20" });
+      expect(body.on_parcel.permits).toBe(1);
+      expect(body.on_parcel.latest[0]).toEqual({
+        id: "PC03417224X0001", type: "building_permit", status: "started", work: "new_build", use: "housing",
+        granted_on: "2025-06-18", started_on: "2026-01-19", dwellings: 253, new_floor_area_m2: 8018, storeys: 12,
+        land_area_m2: 1751, company: { name: "EXAMPLE PROMOTION", siren: "123456782" },
+        address: "20 RUE MAIA PLISSETSKAIA", municipality: "Montpellier", parcels: ["34172000SE0104"], position: "parcel",
+      });
+      expect(body).toMatchObject({
+        permits_around: 18, next_cursor: "k", new_dwellings: 895,
+        by_type: [{ name: "building_permit", permits: 13, dwellings: 895 }],
+        by_status: [{ name: "started", permits: 5, dwellings: 391 }],
+        coverage: { to: "2026-10-31" }, attribution: CREDITS.attribution,
+      });
+    });
+
+    it("lists five parcels of a permit and counts the rest", async () => {
+      const { body } = await answer("get_building_permits", { reference: "R" }, BUILDING_PERMITS);
+
+      expect(body.around[0]).toMatchObject({ parcels: ["A1", "A2", "A3", "A4", "A5"], parcels_left_out: 2, distance_m: 24 });
+      expect(body.around[0]).not.toHaveProperty("company");
+    });
+
+    it("asks by point with every filter", async () => {
+      const { url } = await answer("get_building_permits", {
+        latitude: 43.6, longitude: 3.9, country: "FR", radius_m: 800, types: ["building_permit"],
+        statuses: ["authorised", "started"], from: "2025-01-01", to: "2026-01-31", registered_since: "2026-10",
+        min_dwellings: 10, companies_only: true, sort: "date", cursor: "k",
+      }, { ...BUILDING_PERMITS, reference: undefined, onParcel: undefined });
+
+      expect(url.pathname).toBe("/v1/search/building-permits");
+      expect(Object.fromEntries(url.searchParams)).toEqual({
+        lat: "43.6", lng: "3.9", country: "FR", radius: "800", type: "building_permit", status: "authorised,started",
+        from: "2025-01-01", to: "2026-01-31", registeredSince: "2026-10", minDwellings: "10", companiesOnly: "true",
+        sort: "date", limit: "20", cursor: "k",
+      });
+    });
+
+    it("says that there are none, without inventing any", async () => {
+      const none = {
+        ...BUILDING_PERMITS, onParcel: { matches: 0, permits: null }, matches: 0, nearby: null, nextCursor: undefined,
+        summary: { dwellings: 0, newArea: 0, types: null, statuses: null },
+      };
+
+      const { body } = await answer("get_building_permits", { reference: "R" }, none);
+
+      expect(body).toMatchObject({ on_parcel: { permits: 0, latest: [] }, permits_around: 0, around: [], by_type: [] });
+      expect(body).not.toHaveProperty("next_cursor");
     });
   });
 

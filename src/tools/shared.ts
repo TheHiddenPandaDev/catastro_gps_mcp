@@ -123,7 +123,7 @@ export function compact<T extends Record<string, unknown>>(value: T): Partial<T>
   ) as Partial<T>;
 }
 
-export function fromPlan(plan: "Developer" | "Startup"): string {
+export function fromPlan(plan: "Developer" | "Startup" | "Growth"): string {
   return `From the ${plan} plan: with a lower plan it answers KEY_PLAN_001 and nothing is charged.`;
 }
 

@@ -9,6 +9,7 @@ import {
   FIELD_COUNTRIES,
   LAND_VALUE_COUNTRIES,
   MARKET_COUNTRIES,
+  PERMIT_COUNTRIES,
   PLANNING_COUNTRIES,
   REFERENCE_COUNTRIES,
   SALES_COUNTRIES,
@@ -43,6 +44,7 @@ describe("country lists", () => {
     ["energy certificates", ENERGY_COUNTRIES, 6],
     ["parcels in an area", AREA_COUNTRIES, 12],
     ["crop history", CROP_HISTORY_COUNTRIES, 6],
+    ["building permits", PERMIT_COUNTRIES, 1],
     ["crop fields", FIELD_COUNTRIES, 19],
   ] as const)("limit %s to countries with references, once each", (_topic, countries, total) => {
     expect(REFERENCE_COUNTRIES).toEqual(expect.arrayContaining([...countries]));

@@ -40,6 +40,12 @@ export const AREA_COUNTRIES = ["AT", "DE", "ES", "FR", "HR", "IE", "IT", "LU", "
 
 export const CROP_HISTORY_COUNTRIES = ["AT", "BE", "FI", "FR", "PT", "SE"] as const;
 
+export const PERMIT_COUNTRIES = ["FR"] as const;
+
+export const PERMIT_TYPES = ["building_permit", "prior_declaration", "development_permit", "demolition_permit"] as const;
+
+export const PERMIT_STATUSES = ["authorised", "started", "completed", "cancelled"] as const;
+
 export const FIELD_COUNTRIES = [
   "AT", "BE", "BG", "CZ", "DE", "DK", "ES", "FI", "FR", "IE", "LV", "NA", "NL", "PL", "PT", "PV", "SE", "SI", "SK",
 ] as const;
@@ -797,6 +803,68 @@ export interface CropHistoryQuery {
   to?: number;
   lang?: CropLanguage;
 }
+
+export interface BuildingPermit {
+  id: string;
+  type: (typeof PERMIT_TYPES)[number];
+  status: (typeof PERMIT_STATUSES)[number];
+  work?: string;
+  use?: string;
+  authorisedOn?: string;
+  startedOn?: string;
+  completedOn?: string;
+  dwellings?: number;
+  newArea?: number;
+  demolishedArea?: number;
+  storeys?: number;
+  landArea?: number;
+  company?: { name: string; siren: string };
+  references?: string[] | null;
+  address?: string;
+  municipality?: string;
+  position: "parcel" | "approximate";
+  distance?: number;
+}
+
+export interface PermitTally {
+  name: string;
+  permits: number;
+  dwellings: number;
+  newArea: number;
+}
+
+export interface BuildingPermits extends LicensedAnswer {
+  reference?: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+  radius: number;
+  onParcel?: { matches: number; permits: BuildingPermit[] | null };
+  matches: number;
+  nearby: BuildingPermit[] | null;
+  nextCursor?: string;
+  summary: {
+    dwellings: number;
+    newArea: number;
+    types: PermitTally[] | null;
+    statuses: PermitTally[] | null;
+  };
+  coverage: { from: string; to: string; published: string };
+}
+
+export type BuildingPermitsQuery = {
+  radius?: number;
+  type?: string[];
+  status?: string[];
+  from?: string;
+  to?: string;
+  registeredSince?: string;
+  minDwellings?: number;
+  companiesOnly?: boolean;
+  sort?: "distance" | "date" | "dwellings" | "newArea";
+  limit?: number;
+  cursor?: string;
+};
 
 export type WeatherPeriod = { date: string } | { from: string; to: string };
 

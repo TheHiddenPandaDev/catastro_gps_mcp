@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0 (2026-12-28)
+
+- New `get_building_permits`, from the Growth plan: the building permits, prior declarations, land developments and demolitions granted in France since 2013, on a parcel and around it or around a point, with the works, homes, floor area, state, address and the company that applied. 1 unit for up to 20 permits.
+- `get_crop_history`, `get_electricity_grid`, `get_eudr_plot`, `get_parcel_companies`, `search_parcels`, `search_fields` and `search_area` now need the Growth plan. Prices and units do not change.
+
 ## 2.4.0 (2026-12-28)
 
 - New `get_crop_history`, from the Startup plan: what farmers declared on a parcel each year, with the area of each crop, how often each one came back and since when the land is permanent grassland. Austria, Belgium (Wallonia), France with its overseas territories and Sweden since 2015, Finland since 2021 and Portugal since 2023. 1 unit for the whole history.
