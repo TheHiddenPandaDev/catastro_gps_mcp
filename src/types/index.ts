@@ -78,10 +78,11 @@ export type CropLanguage = (typeof CROP_LANGUAGES)[number];
 
 export const COUNTRY_CODES_TEXT =
   "ES Spain, PV Basque Country, NA Navarre, PT Portugal, FR France, IT Italy, DE Germany, " +
-  "AT Austria, CH Switzerland, LI Liechtenstein, BE Belgium, NL Netherlands, LU Luxembourg, " +
+  "AT Austria, BE Belgium, NL Netherlands, LU Luxembourg, " +
   "PL Poland, CZ Czechia, SK Slovakia, SI Slovenia, HR Croatia, BG Bulgaria, GR Greece, " +
   "CY Cyprus, DK Denmark, SE Sweden, NO Norway, FI Finland, IS Iceland, EE Estonia, " +
-  "LV Latvia, LT Lithuania, IE Ireland, UK United Kingdom";
+  "LV Latvia, LT Lithuania, IE Ireland, UK United Kingdom. CH Switzerland and LI Liechtenstein only for the " +
+  "weather and the electricity grid of a point: the licence of their cadastre does not cover this service";
 
 export interface ApiResponse<T> {
   success: boolean;

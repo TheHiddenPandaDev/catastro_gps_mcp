@@ -1,9 +1,9 @@
 # Publicar el MCP y los SDKs — checklist para Dani
 
-## Versión 2.5.0 (28-dic-2026): permisos de obra de Francia
+## Versión 2.5.1 (28-dic-2026): sin Suiza ni Liechtenstein, y los permisos de obra de Francia
 
 Herramienta nueva `get_building_permits` y siete herramientas que pasan al plan Growth. Sustituye a la 2.4.0, que nunca llegó
-a npm ni al registro: los pasos de abajo valen igual, con `catastro-gps-mcp@2.5.0`.
+a npm ni al registro: los pasos de abajo valen igual, con `catastro-gps-mcp@2.5.1`.
 
 ## Versión 2.4.0 (28-dic-2026): historial de cultivos
 
@@ -26,7 +26,7 @@ Al publicar:
   registro oficial, que piden la sesión de Dani, y el tag de Go.
 - El tiempo de espera por defecto pasa de 20 a 30 segundos. Quien lo tenga escrito en su configuración no nota nada.
 - Glama relee GitHub, pero la ficha y el conector «Parcel GPS» se rellenaron a mano con la cifra vieja de países: hay que
-  dejarlos en «27 European countries, and partial in Sweden and Scotland».
+  dejarlos en «25 European countries, and partial in Sweden and Scotland».
 
 ## Versión 2.2.3 (18-nov-2026): Suecia completa, cifra pública 28
 

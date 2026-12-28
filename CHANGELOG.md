@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1 (2026-12-28)
+
+- Switzerland and Liechtenstein are no longer available: the licence of their cadastral map only covers our own website and app. A parcel there answers `422`, not charged. The weather and the electricity grid of a point still answer in both. The connector has 25 full cadastres, and part of Sweden and Scotland.
+
 ## 2.5.0 (2026-12-28)
 
 - New `get_building_permits`, from the Growth plan: the building permits, prior declarations, land developments and demolitions granted in France since 2013, on a parcel and around it or around a point, with the works, homes, floor area, state, address and the company that applied. 1 unit for up to 20 permits.

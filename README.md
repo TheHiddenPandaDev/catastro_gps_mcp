@@ -2,13 +2,13 @@
 
 <!-- mcp-name: com.parcelgps/catastro-gps -->
 
-Official cadastral parcels for AI agents from the **full cadastre of 27 European countries (including the Basque Country and Navarre foral cadastres)**, with one API key, by cadastral reference and by coordinates. Partial coverage in Sweden (its official farm blocks) and in the United Kingdom (Scotland only, by coordinates). Every parcel names its official source and licence in `source`.
+Official cadastral parcels for AI agents from the **full cadastre of 25 European countries (including the Basque Country and Navarre foral cadastres)**, with one API key, by cadastral reference and by coordinates. Partial coverage in Sweden (its official farm blocks) and in the United Kingdom (Scotland only, by coordinates). Every parcel names its official source and licence in `source`.
 
 Ask your agent for a parcel by its cadastral reference, by a point on the map or by a postal address. It gets back the reference, location, area, land use and the parcel outline; it can list every dwelling of a Spanish building, read relief, protected areas, climate normals and satellite ground motion, estimate solar and agricultural potential, and score and compare parcels.
 
 With a paid plan it also reads the buildings on a parcel, what may be built there, its energy certificates, the weather of any past day, the crops of every year since 2015, the electricity grid around it, its official land value and what nearby properties sold for. It checks a plot for the EU Deforestation Regulation, finds Spanish parcels by filters, fields by crop and every parcel inside an area, and tells which companies hold a French parcel.
 
-- **27 full cadastres plus Sweden's farm blocks and Scotland, one call shape.** `ES`, `PT`, `FR`, `IT`, `DE`, `PL`, `NL`, `CH`... and the two Spanish foral cadastres (`PV`, `NA`) that the central Catastro does not serve.
+- **25 full cadastres plus Sweden's farm blocks and Scotland, one call shape.** `ES`, `PT`, `FR`, `IT`, `DE`, `PL`, `NL`, `BE`... and the two Spanish foral cadastres (`PV`, `NA`) that the central Catastro does not serve.
 - **The country is optional.** It is detected from the reference format or from the point. When bare digits fit several countries the API says so (`CNV_AMBIGUOUS`) and `resolve_reference` tells you which ones, for free.
 - **Postal addresses too.** `"Calle Gran Via 31, Madrid"`, `"8 boulevard du Port, Amiens"` or `"Damrak 1, 1012 LG Amsterdam"` become ranked parcels.
 - **Buildings, not only plots.** `get_units` lists every dwelling, shop and garage of a Spanish building with floor, door, area and participation coefficient.
@@ -84,10 +84,10 @@ Use the same `npx -y catastro-gps-mcp` command with `CATASTROGPS_API_KEY` in the
 | Tool | What it does | Countries |
 |------|--------------|-----------|
 | `get_parcel` | Parcel by cadastral reference **or** WGS84 coordinates: reference, location, address, municipality, area, land use, outline, number of crop subparcels and a crop summary (`lang` for crop names) | All 27, Basque Country and Navarre included, Sweden by farm blocks, and Scotland by coordinates |
-| `search_address` | Postal address in free text to ranked parcels, with confidence and whether the number and municipality match | ES (with PV and NA entrances) and FR, IT, DE, AT, NL, BE, PL, CH, CZ, DK, NO, FI, EE, LV, LT, SI, SK, BG, GR, CY, LU, LI, IS, IE, UK, PT |
+| `search_address` | Postal address in free text to ranked parcels, with confidence and whether the number and municipality match | ES (with PV and NA entrances) and FR, IT, DE, AT, NL, BE, PL, CZ, DK, NO, FI, EE, LV, LT, SI, SK, BG, GR, CY, LU, IS, IE, UK, PT |
 | `get_units` | Every unit (dwelling, shop, garage, storage) of a Spanish building: stair, floor, door, use, area, participation, year. Paginated, 200 per page | ES, PV, NA |
 | `resolve_reference` | Free, no quota: is this text a reference, coordinates or a place name, and of which country | All |
-| `get_parcel_subparcels` | Every crop or land-use part of the parcel: crop code, crop name in 10 languages, original label, area, land-use class, source and (optionally) outline. A source failure is `SUB_001`, not charged | ES (with Bizkaia, Álava, Navarre, Gipuzkoa), AT, DE, CZ, NL, FR, PT, SE, CH, FI, BE, IE, SI, EE, GR |
+| `get_parcel_subparcels` | Every crop or land-use part of the parcel: crop code, crop name in 10 languages, original label, area, land-use class, source and (optionally) outline. A source failure is `SUB_001`, not charged | ES (with Bizkaia, Álava, Navarre, Gipuzkoa), AT, DE, CZ, NL, FR, PT, SE, FI, BE, IE, SI, EE, GR |
 | `get_parcel_sigpac` | Every SIGPAC enclosure (recinto) of a Spanish parcel: land-use code and name in 10 languages, area in ha, irrigation coefficient, slope, altitude, CAP pasture eligibility and region, incidents and (optionally) outline. Cite "Fuente: FEGA — SIGPAC". A SIGPAC failure is `SIG_001`, not charged | ES, PV, NA |
 | `get_crop_catalog` | Free, no quota: every crop code with its name in the chosen language and its land-use class | All crop catalogues |
 | `get_neighbors` | Parcels that touch or surround the parcel (up to 60) with reference and centre point | ES from the cadastre; elsewhere from our own copy (`supported: false` when not) |
@@ -123,7 +123,7 @@ With a lower plan these tools answer `KEY_PLAN_001` with the plan they need, and
 | `search_area` | Every parcel inside a circle, a rectangle or a polygon of up to 10 km², and how much of it lies inside | ES with PV and NA, FR, IT, PT, IE, AT, HR, LV, LU, DE (North Rhine-Westphalia, Brandenburg) | Growth | 1 per parcel listed |
 | `get_parcel_companies` | Companies and public bodies with a right on a French parcel, with their SIREN. Never people | FR | Growth | 1 |
 
-"Every country by reference" means the 27 countries with a full cadastre, and Sweden with the reference of a farm block (`SEJB…`): the licence of the Swedish cadastre does not cover the API. In Scotland a parcel is found by coordinates only.
+"Every country by reference" means the 25 countries with a full cadastre, and Sweden with the reference of a farm block (`SEJB…`): the licence of the Swedish cadastre does not cover the API. In Scotland a parcel is found by coordinates only.
 
 ## Quota, prepaid balance and limits
 
@@ -165,10 +165,9 @@ What each code answers today (measured against production on 1 October 2026). "P
 | `NL` | Netherlands | yes | yes | yes | |
 | `BE` | Belgium | yes | yes (slow source) | yes | |
 | `PL` | Poland | yes | yes | yes | TERYT parcel IDs |
-| `CH` | Switzerland | yes | partial | yes | Not in cantons that publish no parcels (e.g. Vaud) |
 | `CZ` `DK` `NO` `FI` `EE` | Czechia, Denmark, Norway, Finland, Estonia | yes | yes | yes | |
 | `LT` `SI` `SK` `BG` | Lithuania, Slovenia, Slovakia, Bulgaria | yes | yes | yes | |
-| `LU` `LI` `IS` | Luxembourg, Liechtenstein, Iceland | yes | yes | yes | |
+| `LU` `IS` | Luxembourg, Iceland | yes | yes | yes | |
 | `CY` | Cyprus | yes | yes | yes, low confidence | Few house numbers mapped |
 | `LV` | Latvia | with `country: LV` | yes | yes | |
 | `GR` | Greece | with `country: GR` | yes | yes | |

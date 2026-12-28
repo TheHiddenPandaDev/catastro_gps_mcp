@@ -15,7 +15,7 @@ export function registerGetParcel(server: McpServer, client: CatastroGPSClient):
     {
       title: "Get Parcel",
       description:
-        "Look up a parcel in the official cadastre of 27 European countries (including the Basque Country and " +
+        "Look up a parcel in the official cadastre of 25 European countries (including the Basque Country and " +
         "Navarre foral cadastres), by its official cadastral reference or by WGS84 coordinates, plus partial " +
         "coverage in Sweden (official farm blocks, SEJB…) and the United Kingdom (Scotland, coordinates only). " +
         "Returns the " +
