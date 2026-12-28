@@ -41,7 +41,8 @@ mcp/
       get-neighbors.ts         → Tool: parcelas colindantes
       list-provinces.ts / list-municipalities.ts / list-streets.ts → Tools: callejero del Catastro común
       get-land-value.ts / get-nearby-sales.ts → Tools del plan Developer: valor oficial del suelo, ventas (solo totales)
-      get-buildings.ts / get-planning.ts / get-energy-certificates.ts / get-past-weather.ts / get-electricity-grid.ts /
+      get-buildings.ts / get-planning.ts / get-energy-certificates.ts / get-past-weather.ts / get-crop-history.ts /
+        get-electricity-grid.ts /
         get-eudr-plot.ts / get-parcel-companies.ts → Tools del plan Startup sobre una parcela
       search-parcels.ts / search-fields.ts / search-area.ts → Tools del plan Startup que buscan
       place.ts                 → Entradas comunes de lugar: parcela o punto con país, rectángulo, y sus errores
@@ -69,7 +70,7 @@ mcp/
 | Cliente HTTP | Fetch nativo |
 | Auth | Hacia el backend: `X-API-Key`. Remoto: `Authorization: Bearer`, `X-API-Key` o `?api_key=` |
 
-## Tools disponibles (2.3.1)
+## Tools disponibles (2.4.0)
 
 Desde 2.0.0 todo va contra la API v1 en inglés (`/v1/...`); las rutas `/api/...` siguen vivas para la web/app pero están deprecadas para clientes de API.
 
@@ -81,7 +82,7 @@ Desde 2.0.0 todo va contra la API v1 en inglés (`/v1/...`); las rutas `/api/...
 | `resolve_reference` | `GET /v1/resolve?q=&hint=` | Todos; sin auth, no gasta cuota |
 | `get_boundaries` | `GET /v1/parcels/:ref/polygon` | Todos menos UK |
 | `get_solar_potential` | `GET /v1/parcels/:ref/solar` | Todos menos UK |
-| `get_terrain` | `GET /v1/parcels/:ref/terrain?lat=&lng=` | Todos los de referencia menos HR; fuera de los 7, `lat`/`lng` obligatorios. Incluye `climate` (ERA5-Land) |
+| `get_terrain` | `GET /v1/parcels/:ref/terrain?lat=&lng=` | Todos los de referencia, solo con la referencia (desde el 28-dic; `lat`/`lng` opcionales). Incluye `climate` (ERA5-Land) |
 | `get_ground_motion` | `GET /v1/parcels/:ref/ground-motion?lat=&lng=` | Igual que terrain (el backend usa `terrainLocation` en los dos) |
 | `get_agriculture` | `GET /v1/parcels/:ref/agriculture` | ES, PV, NA, PT, FR, IT, DE, AT, NL, CZ, PL |
 | `get_market_data` | `GET /v1/parcels/:ref/market` | Desde Developer (free → `403 KEY_PLAN_001`, no cobra) y solo suelo rústico de ES/PV/NA, tenga lo que tenga construido (`price_note`: no valora construcciones): `crop_prices` + `zone_prices.rural`. Parcela urbana, rústico sin precio u otro país → `422 MKT_001`, no cobra. Nunca cifras urbanas. La descripción no nombra fuentes |
@@ -105,6 +106,7 @@ reintenta. Las cuatro que admiten punto van por `/v1/search/...` y piden `countr
 | `get_planning` | `GET /v1/parcels/:ref/planning` · `/v1/search/planning` | ES, PV, NA, FR, BE, NL, LU, IE, DK, EE, LT, AT, CY; en parte DE, IT, CZ, FI, LV. Máximo 10 zonas | Startup | 1 |
 | `get_energy_certificates` | `GET /v1/parcels/:ref/energy` | ES, PV, NA, FR, LV, IT (Piamonte). Máximo 10 certificados | Startup | 1 |
 | `get_past_weather` | `GET /v1/parcels/:ref/weather` · `/v1/search/weather` | Todos; UK solo por punto. `measured` (estación oficial) y `estimated` (modelo) siempre separados | Startup | 1 |
+| `get_crop_history` | `GET /v1/parcels/:ref/crop-history` | AT, BE (Valonia), FI, FR, PT, SE. `from_year`/`to_year` van como `from`/`to`; 5 cultivos por año como mucho | Startup | 1 |
 | `get_electricity_grid` | `GET /v1/parcels/:ref/grid` | Todos menos UK; capacidad libre en ES y DK | Startup | 1 |
 | `get_eudr_plot` | `GET /v1/parcels/:ref/eudr` | Todos menos UK; `country` obligatorio porque se escribe en el fichero. El fichero va si tiene 100 puntos o menos, o con `full_geolocation` | Startup | 5 |
 | `search_parcels` | `GET /v1/search/parcels/count` y después `/v1/search/parcels` | ES sin PV ni NA | Startup | 1 + 5 por parcela |

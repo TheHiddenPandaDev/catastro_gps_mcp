@@ -102,6 +102,35 @@ export const ENERGY = {
   sources: [{ ...SOURCE, updatedOn: "2026-12-16", latestCertificate: "2026-10-30" }],
 };
 
+export const CROP_HISTORY = {
+  reference: "25101C0194/00C000",
+  country: "BE",
+  territory: "Wallonia",
+  surface: 22619,
+  from: 2024,
+  to: 2025,
+  summary: {
+    campaigns: 2,
+    declaredCampaigns: 1,
+    differentMainCrops: 1,
+    mainCrops: [{ group: "sugarBeet", name: "Sugar beet", campaigns: 1, lastYear: 2025 }],
+    latestMainCrop: { group: "sugarBeet", name: "Sugar beet", since: 2025 },
+  },
+  campaigns: [
+    {
+      year: 2025,
+      status: "declared",
+      declaredShare: 98.7,
+      mainCrop: { group: "sugarBeet", name: "Sugar beet" },
+      crops: [{
+        group: "sugarBeet", name: "Sugar beet", code: "91", officialName: "Betterave sucrière", areaHa: 2.233, share: 98.7,
+      }],
+    },
+    { year: 2024, status: "notDeclared" },
+  ],
+  ...CREDITS,
+};
+
 export const WEATHER_DAY = {
   reference: "12050102300744",
   country: "DE",

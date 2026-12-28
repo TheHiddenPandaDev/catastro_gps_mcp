@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0 (2026-12-28)
+
+- New `get_crop_history`, from the Startup plan: what farmers declared on a parcel each year, with the area of each crop, how often each one came back and since when the land is permanent grassland. Austria, Belgium (Wallonia), France with its overseas territories and Sweden since 2015, Finland since 2021 and Portugal since 2023. 1 unit for the whole history.
+- `get_terrain` and `get_ground_motion` need only the reference in every country, Croatia included. `latitude` and `longitude` are optional.
+- `search_area` covers Luxembourg.
+- `search_address` reads a German, Austrian or Luxembourg parcel as deeds write it («Gemarkung … Flur … Flurstück …»).
+- The manifest states the coverage of the API: 27 full cadastres, and partial in Sweden and Scotland.
+
 ## 2.3.1 (2026-12-25)
 
 - Sweden answers with its official farm blocks (Jordbruksverket, `SEJB…`), by point or by reference: the licence of the Swedish cadastre does not cover the API. The coverage is now 27 full cadastres, and partial in Sweden and Scotland.

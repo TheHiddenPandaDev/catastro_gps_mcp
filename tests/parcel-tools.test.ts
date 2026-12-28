@@ -11,6 +11,7 @@ import {
   LAND_VALUE,
   PARCEL_COMPANIES,
   PLANNING,
+  CROP_HISTORY,
   WEATHER_DAY,
 } from "./fixtures.js";
 import { connectClient, installFetchMock, jsonResponse, lastRequest, toolJson, toolText } from "./helpers.js";
@@ -226,6 +227,63 @@ describe("tools about one parcel", () => {
 
     it("refuses a country without an open register", async () => {
       await expectRefused("get_energy_certificates", { reference: "R", country: "DE" });
+    });
+  });
+
+  describe("get_crop_history", () => {
+    const parcel = { reference: "25101C0194/00C000", country: "BE" };
+
+    it("gives the summary and every year with its crops", async () => {
+      const { body, url } = await answer("get_crop_history", { ...parcel, from_year: 2024, to_year: 2025 }, CROP_HISTORY);
+
+      expect(url.pathname).toBe("/v1/parcels/25101C0194%2F00C000/crop-history");
+      expect(Object.fromEntries(url.searchParams)).toEqual({ country: "BE", from: "2024", to: "2025", lang: "en" });
+      expect(body).toMatchObject({
+        territory: "Wallonia",
+        area_m2: 22619,
+        declared_years: 1,
+        main_crops: [{ crop: "Sugar beet", group: "sugarBeet", years: 1, last_year: 2025 }],
+        latest_main_crop: { crop: "Sugar beet", group: "sugarBeet", since: 2025 },
+        notice: CREDITS.notice,
+      });
+      expect(body.permanent_grassland_since).toBeUndefined();
+      expect(body.years).toEqual([
+        {
+          year: 2025,
+          status: "declared",
+          declared_share_pct: 98.7,
+          main_crop: "Sugar beet",
+          crops: [{
+            crop: "Sugar beet", group: "sugarBeet", code: "91", official_name: "Betterave sucrière", area_ha: 2.233,
+            share_pct: 98.7,
+          }],
+        },
+        { year: 2024, status: "notDeclared" },
+      ]);
+    });
+
+    it("lists five crops of a year and counts the rest", async () => {
+      const [year] = CROP_HISTORY.campaigns;
+      const history = { ...CROP_HISTORY, campaigns: [{ ...year, crops: repeat(year.crops![0], 8) }] };
+
+      const { body } = await answer("get_crop_history", parcel, history);
+
+      expect(body.years[0].crops).toHaveLength(5);
+      expect(body.years[0].crops_left_out).toBe(3);
+    });
+
+    it("says since when the land is grassland, and stands a history without crops", async () => {
+      const summary = { ...CROP_HISTORY.summary, mainCrops: null, latestMainCrop: undefined, permanentGrasslandSince: 2018 };
+
+      const { body } = await answer("get_crop_history", parcel, { ...CROP_HISTORY, summary });
+
+      expect(body).toMatchObject({ permanent_grassland_since: 2018, main_crops: [] });
+      expect(body.latest_main_crop).toBeUndefined();
+    });
+
+    it("refuses years the wrong way round, and a country without a history", async () => {
+      await expectRefused("get_crop_history", { ...parcel, from_year: 2025, to_year: 2020 }, "MCP_006");
+      await expectRefused("get_crop_history", { reference: "R", country: "ES" });
     });
   });
 

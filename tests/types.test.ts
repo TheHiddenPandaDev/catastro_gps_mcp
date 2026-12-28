@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   AGRICULTURE_COUNTRIES,
   AREA_COUNTRIES,
+  CROP_HISTORY_COUNTRIES,
   COORDINATES_ONLY_COUNTRIES,
   COUNTRY_CODES_TEXT,
   ENERGY_COUNTRIES,
@@ -40,7 +41,8 @@ describe("country lists", () => {
     ["land value", LAND_VALUE_COUNTRIES, 26],
     ["planning", PLANNING_COUNTRIES, 18],
     ["energy certificates", ENERGY_COUNTRIES, 6],
-    ["parcels in an area", AREA_COUNTRIES, 11],
+    ["parcels in an area", AREA_COUNTRIES, 12],
+    ["crop history", CROP_HISTORY_COUNTRIES, 6],
     ["crop fields", FIELD_COUNTRIES, 19],
   ] as const)("limit %s to countries with references, once each", (_topic, countries, total) => {
     expect(REFERENCE_COUNTRIES).toEqual(expect.arrayContaining([...countries]));

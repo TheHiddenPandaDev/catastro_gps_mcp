@@ -36,7 +36,9 @@ export const PLANNING_COUNTRIES = [
 
 export const ENERGY_COUNTRIES = ["ES", "PV", "NA", "FR", "IT", "LV"] as const;
 
-export const AREA_COUNTRIES = ["AT", "DE", "ES", "FR", "HR", "IE", "IT", "LV", "NA", "PT", "PV"] as const;
+export const AREA_COUNTRIES = ["AT", "DE", "ES", "FR", "HR", "IE", "IT", "LU", "LV", "NA", "PT", "PV"] as const;
+
+export const CROP_HISTORY_COUNTRIES = ["AT", "BE", "FI", "FR", "PT", "SE"] as const;
 
 export const FIELD_COUNTRIES = [
   "AT", "BE", "BG", "CZ", "DE", "DK", "ES", "FI", "FR", "IE", "LV", "NA", "NL", "PL", "PT", "PV", "SE", "SI", "SK",
@@ -48,7 +50,7 @@ export type ValueHistoryCountryCode = (typeof VALUE_HISTORY_COUNTRIES)[number];
 export const SITE_ANALYSIS_COUNTRIES = [
   "ES", "PV", "NA", "PT", "FR", "IT", "DE", "AT", "CH", "LI",
   "BE", "NL", "LU", "PL", "CZ", "SK", "SI", "BG", "GR",
-  "CY", "DK", "SE", "NO", "FI", "IS", "EE", "LV", "LT", "IE",
+  "CY", "DK", "SE", "NO", "FI", "IS", "EE", "LV", "LT", "IE", "HR",
 ] as const;
 export type SiteAnalysisCountryCode = (typeof SITE_ANALYSIS_COUNTRIES)[number];
 
@@ -749,6 +751,51 @@ export interface Energy extends LicensedAnswer {
     emissionsRating?: EnergyRatings;
   };
   certificates: EnergyCertificate[] | null;
+}
+
+export interface CropName {
+  group: string;
+  name: string;
+}
+
+export interface DeclaredCrop extends CropName {
+  code: string;
+  officialName?: string;
+  areaHa: number;
+  share: number;
+}
+
+export interface CropCampaign {
+  year: number;
+  status: "declared" | "notDeclared" | "notResponding";
+  declaredShare?: number;
+  mainCrop?: CropName;
+  crops?: DeclaredCrop[];
+}
+
+export interface CropHistory extends LicensedAnswer {
+  reference: string;
+  country: string;
+  territory?: string;
+  surface: number;
+  from: number;
+  to: number;
+  summary: {
+    campaigns: number;
+    declaredCampaigns: number;
+    differentMainCrops: number;
+    mainCrops: Array<CropName & { campaigns: number; lastYear: number }> | null;
+    latestMainCrop?: CropName & { since: number };
+    permanentGrasslandSince?: number;
+  };
+  campaigns: CropCampaign[];
+}
+
+export interface CropHistoryQuery {
+  country?: string;
+  from?: number;
+  to?: number;
+  lang?: CropLanguage;
 }
 
 export type WeatherPeriod = { date: string } | { from: string; to: string };

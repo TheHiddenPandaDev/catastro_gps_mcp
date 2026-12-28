@@ -152,29 +152,14 @@ export function credits(answer: LicensedAnswer): Record<string, unknown> {
   });
 }
 
-const REFERENCE_ONLY_SITE_COUNTRIES: readonly string[] = ["ES", "PV", "NA", "PT", "FR", "IT", "DE"];
-
 export type SitePoint = { lat: number; lng: number };
 
 export function sitePoint(
-  country: string | undefined,
   latitude: number | undefined,
   longitude: number | undefined,
 ): { point?: SitePoint; error?: ToolError } {
   if ((latitude === undefined) !== (longitude === undefined)) {
     return { error: errorResult("MCP_003", "Pass both 'latitude' and 'longitude', or neither.") };
   }
-  if (latitude !== undefined && longitude !== undefined) {
-    return { point: { lat: latitude, lng: longitude } };
-  }
-  if (country && !REFERENCE_ONLY_SITE_COUNTRIES.includes(country)) {
-    return {
-      error: errorResult(
-        "MCP_004",
-        `Outside ES, PV, NA, PT, FR, IT and DE the API needs the parcel point: pass 'latitude' and 'longitude' ` +
-          `(the latitude and longitude that get_parcel returns for this reference in ${country}).`,
-      ),
-    };
-  }
-  return {};
+  return latitude !== undefined && longitude !== undefined ? { point: { lat: latitude, lng: longitude } } : {};
 }

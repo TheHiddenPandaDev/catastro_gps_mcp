@@ -25,6 +25,8 @@ const TOOLS: NewTool[] = [
     plan: "Startup" },
   { name: "get_past_weather", args: { ...PARCEL, date: "2025-07-03" }, badInput: "WTH_004", notCovered: "WTH_003",
     sourceDown: "WTH_500", plan: "Startup" },
+  { name: "get_crop_history", args: PARCEL, badInput: "CRH_002", notCovered: "CRH_003", sourceDown: "CRH_500",
+    plan: "Startup" },
   { name: "get_electricity_grid", args: PARCEL, badInput: "GRD_001", notCovered: "GRD_003", sourceDown: "GRD_500",
     plan: "Startup" },
   { name: "get_eudr_plot", args: PARCEL, badInput: "EUD_002", notCovered: "EUD_003", sourceDown: "EUD_500",
@@ -43,7 +45,7 @@ const TOOLS: NewTool[] = [
     notCovered: "ARA_002", sourceDown: "ARA_500", plan: "Startup" },
 ];
 
-describe("errors of the tools added in 2.3.0", () => {
+describe("errors of the tools of the paid plans", () => {
   let fetchMock: ReturnType<typeof installFetchMock>;
   let client: Client;
 

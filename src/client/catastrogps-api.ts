@@ -27,6 +27,8 @@ import type {
   ParcelBuildings,
   Planning,
   Energy,
+  CropHistory,
+  CropHistoryQuery,
   Weather,
   WeatherPeriod,
   ParcelGrid,
@@ -321,6 +323,10 @@ export class CatastroGPSClient {
 
   async getEnergy(reference: string, country?: string): Promise<ApiResponse<Energy>> {
     return this.send("GET", this.parcelPath(reference, "/energy"), { country });
+  }
+
+  async getCropHistory(reference: string, query: CropHistoryQuery = {}): Promise<ApiResponse<CropHistory>> {
+    return this.send("GET", this.parcelPath(reference, "/crop-history"), { ...query });
   }
 
   async getWeather(place: Place, period: WeatherPeriod): Promise<ApiResponse<Weather>> {

@@ -16,8 +16,7 @@ export function registerGetTerrain(server: McpServer, client: CatastroGPSClient)
         "(CDDA), with each site's name, code, type (SPA/SCI) and the share of the parcel inside it. " +
         "Climate normals at the parcel point from ERA5-Land (mean temperature, precipitation, frost and " +
         "hot days, and the recent change against the baseline). Every block carries its source and " +
-        "licence; status is ok, no_data or unavailable. In ES, PV, NA, PT, FR, IT and DE the reference is " +
-        "enough; in every other covered country also pass latitude and longitude (from get_parcel). " +
+        "licence; status is ok, no_data or unavailable. The reference is enough in every country. " +
         "Costs 1 quota unit.",
       inputSchema: {
         reference: z.string().min(1).describe("Official cadastral reference"),
@@ -26,13 +25,13 @@ export function registerGetTerrain(server: McpServer, client: CatastroGPSClient)
           .optional()
           .describe("Optional country code. Omit to auto-detect from the reference."),
         latitude: z.number().min(-90).max(90).optional()
-          .describe("Latitude of the parcel point (WGS84). Required outside ES, PV, NA, PT, FR, IT and DE"),
+          .describe("Optional latitude of the parcel point (WGS84), when you already have it"),
         longitude: z.number().min(-180).max(180).optional()
-          .describe("Longitude of the parcel point (WGS84). Required outside ES, PV, NA, PT, FR, IT and DE"),
+          .describe("Optional longitude of the parcel point (WGS84), when you already have it"),
       },
     },
     async ({ reference, country, latitude, longitude }) => {
-      const { point, error } = sitePoint(country, latitude, longitude);
+      const { point, error } = sitePoint(latitude, longitude);
       if (error) return error;
       try {
         const { data, quota } = await client.getTerrain(reference, country, point);

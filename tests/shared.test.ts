@@ -260,19 +260,14 @@ describe("quotaSummary", () => {
 
 describe("sitePoint", () => {
   it("needs both coordinates or none", () => {
-    expect(sitePoint("BE", 50, undefined).error?.content[0].text).toContain("MCP_003");
+    expect(sitePoint(50, undefined).error?.content[0].text).toContain("MCP_003");
   });
 
-  it("asks for the point outside the seven reference countries", () => {
-    expect(sitePoint("BE", undefined, undefined).error?.content[0].text).toContain("MCP_004");
-  });
-
-  it("lets the reference alone through in the seven countries or without country", () => {
-    expect(sitePoint("ES", undefined, undefined)).toEqual({});
-    expect(sitePoint(undefined, undefined, undefined)).toEqual({});
+  it("lets the reference alone through", () => {
+    expect(sitePoint(undefined, undefined)).toEqual({});
   });
 
   it("returns the point when given", () => {
-    expect(sitePoint("NL", 52.37, 4.89)).toEqual({ point: { lat: 52.37, lng: 4.89 } });
+    expect(sitePoint(52.37, 4.89)).toEqual({ point: { lat: 52.37, lng: 4.89 } });
   });
 });

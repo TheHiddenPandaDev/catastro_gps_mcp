@@ -169,18 +169,18 @@ describe("tools added or widened in 1.3", () => {
       expect(body).toMatchObject({ country: "BE", climate: null });
     });
 
-    it("asks for the point before calling when it is missing outside the seven", async () => {
-      const result = await client.callTool({ name: "get_terrain", arguments: { reference: "BE1", country: "BE" } });
-      expect(result.isError).toBe(true);
-      expect(toolText(result)).toContain("MCP_004");
-      expect(fetchMock).not.toHaveBeenCalled();
+    it("needs only the reference, whatever the country", async () => {
+      fetchMock.mockResolvedValueOnce(jsonResponse({ success: true, data: { reference: "334553-6250/3", country: "HR" } }));
+      const result = await client.callTool({
+        name: "get_terrain", arguments: { reference: "334553-6250/3", country: "HR" },
+      });
+      expect(result.isError).toBeFalsy();
+      expect(Object.fromEntries(lastRequest(fetchMock).url.searchParams)).toEqual({ country: "HR" });
     });
 
-    it("keeps Croatia and the United Kingdom out", async () => {
-      for (const country of ["HR", "UK"]) {
-        const result = await client.callTool({ name: "get_terrain", arguments: { reference: "X", country, latitude: 1, longitude: 1 } });
-        expect(result.isError).toBe(true);
-      }
+    it("keeps the United Kingdom out", async () => {
+      const result = await client.callTool({ name: "get_terrain", arguments: { reference: "X", country: "UK" } });
+      expect(result.isError).toBe(true);
       expect(fetchMock).not.toHaveBeenCalled();
     });
   });

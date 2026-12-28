@@ -24,6 +24,7 @@ import { registerGetBuildings } from "./tools/get-buildings.js";
 import { registerGetPlanning } from "./tools/get-planning.js";
 import { registerGetEnergyCertificates } from "./tools/get-energy-certificates.js";
 import { registerGetPastWeather } from "./tools/get-past-weather.js";
+import { registerGetCropHistory } from "./tools/get-crop-history.js";
 import { registerGetElectricityGrid } from "./tools/get-electricity-grid.js";
 import { registerGetEudrPlot } from "./tools/get-eudr-plot.js";
 import { registerGetLandValue } from "./tools/get-land-value.js";
@@ -70,6 +71,7 @@ export function createServer(config: ServerConfig): McpServer {
   registerGetPlanning(server, client);
   registerGetEnergyCertificates(server, client);
   registerGetPastWeather(server, client);
+  registerGetCropHistory(server, client);
   registerGetElectricityGrid(server, client);
   registerGetEudrPlot(server, client);
   registerGetLandValue(server, client);

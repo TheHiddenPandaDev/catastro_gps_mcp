@@ -1,5 +1,10 @@
 # Publicar el MCP y los SDKs — checklist para Dani
 
+## Versión 2.4.0 (28-dic-2026): historial de cultivos
+
+Herramienta nueva `get_crop_history`; relieve y movimiento del suelo solo con la referencia; Luxemburgo en `search_area`.
+Sustituye a la 2.3.1, que nunca llegó a npm ni al registro: los pasos de abajo valen igual, con `catastro-gps-mcp@2.4.0`.
+
 ## Versión 2.3.1: doce herramientas nuevas y Suecia por bloques agrícolas
 
 Edificios, planeamiento, certificado energético, tiempo de un día, red eléctrica, EUDR, valor oficial del suelo, ventas

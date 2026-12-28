@@ -16,8 +16,8 @@ export function registerGetGroundMotion(server: McpServer, client: CatastroGPSCl
         "east-west velocity, class from stable to severe_subsidence, cells with data and the mean displacement " +
         "of each year. status no_data with reason no_reflectors means the satellite found nothing stable to " +
         "measure (fields, forest, water): there is no figure, not a zero. Carries the source, licence and the " +
-        "attribution to show. Every covered country inside EGMS coverage: in ES, PV, NA, PT, FR, IT and DE the " +
-        "reference is enough; elsewhere also pass latitude and longitude (from get_parcel). Costs 1 quota unit.",
+        "attribution to show. Every covered country inside EGMS coverage, with the reference alone. " +
+        "Costs 1 quota unit.",
       inputSchema: {
         reference: z.string().min(1).describe("Official cadastral reference"),
         country: z
@@ -25,13 +25,13 @@ export function registerGetGroundMotion(server: McpServer, client: CatastroGPSCl
           .optional()
           .describe("Optional country code. Omit to auto-detect from the reference."),
         latitude: z.number().min(-90).max(90).optional()
-          .describe("Latitude of the parcel point (WGS84). Required outside ES, PV, NA, PT, FR, IT and DE"),
+          .describe("Optional latitude of the parcel point (WGS84), when you already have it"),
         longitude: z.number().min(-180).max(180).optional()
-          .describe("Longitude of the parcel point (WGS84). Required outside ES, PV, NA, PT, FR, IT and DE"),
+          .describe("Optional longitude of the parcel point (WGS84), when you already have it"),
       },
     },
     async ({ reference, country, latitude, longitude }) => {
-      const { point, error } = sitePoint(country, latitude, longitude);
+      const { point, error } = sitePoint(latitude, longitude);
       if (error) return error;
       try {
         const { data, quota } = await client.getGroundMotion(reference, country, point);
