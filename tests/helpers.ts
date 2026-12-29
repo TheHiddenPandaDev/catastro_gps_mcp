@@ -1,3 +1,10 @@
+import {
+  createServer as createHttpServer,
+  request,
+  type IncomingHttpHeaders,
+  type RequestListener,
+} from "node:http";
+import type { AddressInfo } from "node:net";
 import { vi } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -49,4 +56,42 @@ export function toolText(result: unknown): string {
 
 export function toolJson(result: unknown): Record<string, unknown> {
   return JSON.parse(toolText(result)) as Record<string, unknown>;
+}
+
+export interface HttpAnswer {
+  status: number;
+  headers: IncomingHttpHeaders;
+  body: string;
+}
+
+export interface HttpTestServer {
+  origin: string;
+  send(method: string, path: string, headers?: Record<string, string>, body?: string): Promise<HttpAnswer>;
+  close(): Promise<void>;
+}
+
+export async function startHttpServer(handlerFor: (origin: string) => RequestListener): Promise<HttpTestServer> {
+  let handler: RequestListener;
+  const server = createHttpServer((req, res) => handler(req, res));
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  const origin = `http://127.0.0.1:${port}`;
+  handler = handlerFor(origin);
+
+  return {
+    origin,
+    send: (method, path, headers = {}, body) => new Promise((resolve, reject) => {
+      const req = request({ host: "127.0.0.1", port, method, path, headers }, (res) => {
+        let data = "";
+        res.on("data", (chunk) => (data += chunk));
+        res.on("end", () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body: data }));
+      });
+      req.on("error", reject);
+      req.end(body);
+    }),
+    close: () => new Promise((resolve) => {
+      server.close(() => resolve());
+      server.closeAllConnections();
+    }),
+  };
 }

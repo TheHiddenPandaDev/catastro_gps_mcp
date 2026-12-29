@@ -1,5 +1,7 @@
 import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from "node:http";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { readBody, sendJson, type Headers } from "./http-io.js";
+import type { OAuthServer } from "./oauth/index.js";
 import { createServer, sessionConfig, type EndpointConfig } from "./server.js";
 import { parseUrl } from "./url.js";
 import { REMOTE_USER_AGENT, SERVER_NAME, SERVER_VERSION } from "./version.js";
@@ -11,19 +13,35 @@ export const MAX_BODY_BYTES = 1024 * 1024;
 const BEARER_PREFIX = /^bearer\s+/i;
 const JSONRPC_PARSE_ERROR = -32700;
 const JSONRPC_SERVER_ERROR = -32000;
+const EXPIRED_TOKEN = "The access token is not valid or has expired";
 
 type Log = (msg: string) => void;
+
+interface RemoteOptions {
+  endpoint: EndpointConfig;
+  log: Log;
+  oauth: OAuthServer | null;
+}
 
 interface RpcMessage {
   method?: string;
   params?: { name?: string; clientInfo?: { name?: string; version?: string } };
 }
 
-export function apiKeyFromRequest(headers: IncomingHttpHeaders, url: URL): string | undefined {
+interface Credential {
+  apiKey?: string;
+  isExpired: boolean;
+}
+
+function bearerToken(headers: IncomingHttpHeaders): string | null {
   const authorization = headers.authorization?.trim();
-  if (authorization && BEARER_PREFIX.test(authorization)) {
-    return authorization.replace(BEARER_PREFIX, "").trim() || undefined;
-  }
+  if (!authorization || !BEARER_PREFIX.test(authorization)) return null;
+  return authorization.replace(BEARER_PREFIX, "").trim();
+}
+
+export function apiKeyFromRequest(headers: IncomingHttpHeaders, url: URL): string | undefined {
+  const bearer = bearerToken(headers);
+  if (bearer !== null) return bearer || undefined;
   const header = headers["x-api-key"];
   const fromHeader = (Array.isArray(header) ? header[0] : header)?.trim();
   if (fromHeader) return fromHeader;
@@ -49,24 +67,8 @@ export function describeRpc(body: unknown): string {
     .join(",");
 }
 
-function sendJson(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}): void {
-  res.writeHead(status, { "Content-Type": "application/json", ...headers });
-  res.end(JSON.stringify(body));
-}
-
-function rpcError(res: ServerResponse, status: number, code: number, message: string): void {
-  sendJson(res, status, { jsonrpc: "2.0", error: { code, message }, id: null });
-}
-
-async function readJsonBody(req: IncomingMessage): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of req) {
-    size += (chunk as Buffer).length;
-    if (size > MAX_BODY_BYTES) throw new RangeError("body too large");
-    chunks.push(chunk as Buffer);
-  }
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+function rpcError(res: ServerResponse, status: number, code: number, message: string, headers: Headers = {}): void {
+  sendJson(res, status, { jsonrpc: "2.0", error: { code, message }, id: null }, headers);
 }
 
 function setCors(res: ServerResponse): void {
@@ -76,18 +78,32 @@ function setCors(res: ServerResponse): void {
     "Access-Control-Allow-Headers",
     "Content-Type, Authorization, X-API-Key, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID",
   );
-  res.setHeader("Access-Control-Expose-Headers", "Mcp-Session-Id");
+  res.setHeader("Access-Control-Expose-Headers", "Mcp-Session-Id, WWW-Authenticate");
 }
 
 function discoveryConfig(endpoint: EndpointConfig, body: unknown) {
   return callsATool(body) ? null : { ...endpoint, apiKey: "" };
 }
 
-async function handleMcpPost(req: IncomingMessage, res: ServerResponse, endpoint: EndpointConfig, url: URL, log: Log) {
+function challenge(oauth: OAuthServer | null, failure?: string): Headers {
+  return oauth ? { "WWW-Authenticate": oauth.challenge(failure) } : {};
+}
+
+function credentialOf(req: IncomingMessage, url: URL, oauth: OAuthServer | null): Credential {
+  const bearer = bearerToken(req.headers);
+  if (!oauth || !bearer || !oauth.isAccessToken(bearer)) {
+    return { apiKey: apiKeyFromRequest(req.headers, url), isExpired: false };
+  }
+  const apiKey = oauth.apiKeyOf(bearer);
+  return apiKey === null ? { isExpired: true } : { apiKey, isExpired: false };
+}
+
+async function handleMcpPost(req: IncomingMessage, res: ServerResponse, url: URL, options: RemoteOptions) {
+  const { endpoint, log, oauth } = options;
   const startedAt = Date.now();
   let body: unknown;
   try {
-    body = await readJsonBody(req);
+    body = JSON.parse(await readBody(req, MAX_BODY_BYTES));
   } catch (error) {
     const tooLarge = error instanceof RangeError;
     rpcError(res, tooLarge ? 413 : 400, JSONRPC_PARSE_ERROR, tooLarge ? "Request body too large" : "Invalid JSON");
@@ -95,7 +111,13 @@ async function handleMcpPost(req: IncomingMessage, res: ServerResponse, endpoint
   }
   const rpc = describeRpc(body);
 
-  const config = sessionConfig(endpoint, apiKeyFromRequest(req.headers, url)) ?? discoveryConfig(endpoint, body);
+  const { apiKey, isExpired } = credentialOf(req, url, oauth);
+  if (isExpired) {
+    rpcError(res, 401, JSONRPC_SERVER_ERROR, EXPIRED_TOKEN, challenge(oauth, EXPIRED_TOKEN));
+    log(`POST ${MCP_PATH} ${rpc} 401 ${Date.now() - startedAt}ms`);
+    return;
+  }
+  const config = sessionConfig(endpoint, apiKey) ?? discoveryConfig(endpoint, body);
   if (!config) {
     rpcError(
       res,
@@ -103,6 +125,7 @@ async function handleMcpPost(req: IncomingMessage, res: ServerResponse, endpoint
       JSONRPC_SERVER_ERROR,
       `Your own Parcel GPS API key is required, in a header: "Authorization: Bearer <key>" or "X-API-Key: <key>". ` +
         `Free key (25 calls/month): ${DEVELOPERS_URL}`,
+      challenge(oauth),
     );
     log(`POST ${MCP_PATH} ${rpc} 401 ${Date.now() - startedAt}ms`);
     return;
@@ -119,20 +142,21 @@ async function handleMcpPost(req: IncomingMessage, res: ServerResponse, endpoint
   await transport.handleRequest(req, res, body);
 }
 
-export function createRemoteHandler(endpoint: EndpointConfig, log: Log = () => {}) {
+export function createRemoteHandler(endpoint: EndpointConfig, log: Log = () => {}, oauth: OAuthServer | null = null) {
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
-    setCors(res);
     const url = parseUrl(req.url || "/", "http://localhost");
     if (!url) {
       sendJson(res, 404, { error: "Not found" });
       return;
     }
+    if (!oauth?.isBrowserPage(url.pathname)) setCors(res);
 
     if (req.method === "OPTIONS") {
       res.writeHead(204);
       res.end();
       return;
     }
+    if (await oauth?.handle(req, res, url)) return;
     if (url.pathname === "/health") {
       sendJson(res, 200, { status: "ok", server: SERVER_NAME, version: SERVER_VERSION });
       return;
@@ -153,7 +177,7 @@ export function createRemoteHandler(endpoint: EndpointConfig, log: Log = () => {
     }
 
     try {
-      await handleMcpPost(req, res, endpoint, url, log);
+      await handleMcpPost(req, res, url, { endpoint, log, oauth });
     } catch (error) {
       log(`POST ${MCP_PATH} failed: ${error instanceof Error ? error.message : String(error)}`);
       if (!res.headersSent) rpcError(res, 500, JSONRPC_SERVER_ERROR, "Internal server error");
