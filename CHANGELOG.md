@@ -9,6 +9,7 @@
 - A batch that does not fit in the month (`BAT_015`), a key without an organisation (`BAT_016`) and the monthly limit of different parcels (`KEY_LAYER_001`) keep the explanation of the API: they were told as too many requests or as an invalid key.
 - The descriptions of `get_buildings`, `get_electricity_grid` and `get_eudr_plot` state the coverage of the API: 25 countries, and the farm blocks of Sweden.
 - `search_address` offers the 24 countries where the API finds addresses. Switzerland, Liechtenstein and Denmark are out of its list: the API does not search addresses there. Danish parcels still answer by reference and by coordinates.
+- A request to a malformed path such as `//` gets a 404. It used to stop the remote server.
 
 ## 2.5.1 (2026-12-28)
 

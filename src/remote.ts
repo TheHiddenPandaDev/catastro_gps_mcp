@@ -1,6 +1,7 @@
 import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from "node:http";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createServer, sessionConfig, type EndpointConfig } from "./server.js";
+import { parseUrl } from "./url.js";
 import { REMOTE_USER_AGENT, SERVER_NAME, SERVER_VERSION } from "./version.js";
 
 export const MCP_PATH = "/mcp";
@@ -121,7 +122,11 @@ async function handleMcpPost(req: IncomingMessage, res: ServerResponse, endpoint
 export function createRemoteHandler(endpoint: EndpointConfig, log: Log = () => {}) {
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     setCors(res);
-    const url = new URL(req.url || "/", "http://localhost");
+    const url = parseUrl(req.url || "/", "http://localhost");
+    if (!url) {
+      sendJson(res, 404, { error: "Not found" });
+      return;
+    }
 
     if (req.method === "OPTIONS") {
       res.writeHead(204);

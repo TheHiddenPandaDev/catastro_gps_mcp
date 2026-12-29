@@ -141,6 +141,11 @@ describe("remote MCP over HTTP", () => {
     expect((await send("GET", "/sse")).status).toBe(404);
   });
 
+  it("answers a path that is not a URL instead of falling over", async () => {
+    expect((await send("GET", "//")).status).toBe(404);
+    expect((await send("GET", "/health")).status).toBe(200);
+  });
+
   it("answers CORS preflight and lets browsers send the key headers", async () => {
     const res = await send("OPTIONS", "/mcp");
     expect(res.status).toBe(204);
