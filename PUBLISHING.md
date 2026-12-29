@@ -1,10 +1,46 @@
 # Publicar el MCP y los SDKs — checklist para Dani
 
-## Versión 2.6.0 (29-dic-2026): riesgos por dirección y lotes
+## Versión 2.6.0 (29-dic-2026): riesgos por dirección, lotes y entrada con OAuth
 
-Herramientas nuevas `get_risks_at_address`, `start_batch` y `get_batch`; anotaciones en todas; la clave, solo por cabecera (la de
-la URL se sigue aceptando). La API ya tiene las dos funciones en producción. Los pasos de abajo valen igual, con
-`catastro-gps-mcp@2.6.0`, y los SDKs van en 2.8.0.
+Herramientas nuevas `get_risks_at_address`, `start_batch` y `get_batch`; anotaciones en todas; entrada con OAuth o con la clave
+en una cabecera (la de la URL se sigue aceptando). `search_address`, sin Suiza, Liechtenstein ni Dinamarca. La API ya tiene
+las dos funciones en producción. Los pasos de abajo valen igual, con `catastro-gps-mcp@2.6.0`, y los SDKs van en 2.8.0.
+
+### Entrada con OAuth: qué hay que hacer una vez
+
+El servidor remoto deja entrar con OAuth si tiene `OAUTH_SECRET` (32 bytes o más). Sin él, todo sigue como en 2.5.1.
+
+```bash
+flyctl secrets set OAUTH_SECRET="$(openssl rand -base64 48)" --stage -a parcelgps-mcp
+flyctl deploy --remote-only
+curl -s https://mcp.parcelgps.com/.well-known/oauth-authorization-server
+```
+
+- `--stage` guarda el secreto sin reiniciar; entra con el despliegue. No hace falta apuntarlo: si se pierde, se pone otro.
+  Cambiarlo cierra todas las sesiones, y cada cliente vuelve a pegar su clave.
+- **Una sola máquina.** Los códigos usados y las sesiones revocadas se recuerdan en memoria. Con dos máquinas, o después de
+  un despliegue, una sesión cerrada con `/revoke` podría volver a servir hasta que caduque. Revocar la clave corta siempre.
+- El registro oficial (`server.json`) dice que la cabecera ya no es obligatoria: se publica después de activar OAuth.
+
+### Directorio de conectores de Claude: qué falta
+
+Se envía en https://claude.ai/directory/manage → Submit new → MCP connector, con un plan de pago de Claude.
+
+| Requisito | Estado |
+|-----------|--------|
+| HTTPS, OAuth 2.0, título y permisos en cada herramienta, nombres de 64 caracteres o menos | Hecho en 2.6.0; falta desplegar |
+| Probado como conector propio en Claude, con todas las herramientas | Falta: después de desplegar, con una clave del plan Growth |
+| Documentación pública | https://www.parcelgps.com/en/cadastre-mcp-server |
+| Política de privacidad | https://www.parcelgps.com/en/privacy. Falta nombrar el conector y poner al día los proveedores de alojamiento |
+| Icono, nombre (100), frase (200), descripción (2.000), de 1 a 5 categorías, contacto de soporte | Falta escribirlo en el formulario |
+| Tres ejemplos de uso que funcionen | En el README; elegir tres y probarlos |
+| Paso de autenticación | «Required when the server asks»: las herramientas se listan sin entrar |
+| Cuenta de prueba | Solo si la piden, por correo. Nunca una clave en el formulario |
+| Siete aceptaciones de la política | Las marca Dani |
+
+Tras el envío pasa un análisis automático, sale como «Community» y hay que pulsar **Publish**. Normas:
+https://claude.com/docs/connectors/building/submission y
+https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy.
 
 ## Versión 2.5.1 (28-dic-2026): sin Suiza ni Liechtenstein, y los permisos de obra de Francia
 

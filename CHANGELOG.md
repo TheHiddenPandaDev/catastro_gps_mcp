@@ -8,6 +8,9 @@
 - The remote server asks for the key in a header, `Authorization: Bearer` or `X-API-Key`. A key in the URL still works for the clients that already use it.
 - A batch that does not fit in the month (`BAT_015`), a key without an organisation (`BAT_016`) and the monthly limit of different parcels (`KEY_LAYER_001`) keep the explanation of the API: they were told as too many requests or as an invalid key.
 - The descriptions of `get_buildings`, `get_electricity_grid` and `get_eudr_plot` state the coverage of the API: 25 countries, and the farm blocks of Sweden.
+- The remote server has OAuth sign-in: connect with the URL alone and paste your API key on our page. It follows the MCP
+  authorization specification of 2026-07-28: client ID metadata documents and dynamic registration, PKCE S256, tokens of
+  one hour, refresh tokens of 90 days that change with every use, and revocation. The key in a header works as before.
 - `search_address` offers the 24 countries where the API finds addresses. Switzerland, Liechtenstein and Denmark are out of its list: the API does not search addresses there. Danish parcels still answer by reference and by coordinates.
 - A request to a malformed path such as `//` gets a 404. It used to stop the remote server.
 

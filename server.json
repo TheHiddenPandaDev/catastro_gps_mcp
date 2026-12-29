@@ -66,8 +66,8 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer followed by your Parcel GPS API key. Free tier: 25 calls/month at https://www.parcelgps.com/developers",
-          "isRequired": true,
+          "description": "Bearer followed by your Parcel GPS API key, or leave it out and sign in with OAuth. Free tier: 25 calls/month at https://www.parcelgps.com/developers",
+          "isRequired": false,
           "isSecret": true,
           "format": "string"
         }

@@ -21,7 +21,16 @@ mcp/
     index.ts                   → Entrypoint (stdio transport)
     server.ts                  → Setup del server MCP + registro de tools
     http.ts                    → Entrypoint remoto (Streamable HTTP, sin estado) — desplegado en Fly `parcelgps-mcp`
-    remote.ts                  → Handler HTTP: clave del cliente (Bearer / X-API-Key), log por tool sin clave
+    remote.ts                  → Handler HTTP: clave del cliente (Bearer / X-API-Key) o token de OAuth, log por tool sin clave
+    http-io.ts / url.ts        → Leer el cuerpo, responder JSON, leer una URL sin que reviente
+    oauth/                     → Entrada con OAuth del servidor remoto (se activa con `OAUTH_SECRET`)
+      index.ts                 → Rutas: metadatos, /authorize, /token, /register, /revoke
+      sign-in.ts / pages.ts    → La página donde el cliente pega su clave, y el código de vuelta a la app
+      tokens.ts                → Código → token, renovación, revocación, clave que hay detrás de un token
+      sealer.ts                → Sella códigos y tokens (AES-256-GCM, una clave por tipo). No hay base de datos
+      grant-ledger.ts          → En memoria: códigos ya usados, renovaciones repetidas y sesiones revocadas
+      clients.ts               → Quién es la app: documento de metadatos (CIMD) o registro dinámico (DCR)
+      public-host.ts / redirect-uri.ts / rate-limiter.ts / api-key.ts / form.ts / metadata.ts / config.ts
     client/
       catastrogps-api.ts       → Cliente HTTP hacia el backend Go
     tools/
@@ -71,7 +80,7 @@ mcp/
 | SDK | `@modelcontextprotocol/sdk` |
 | Transporte | stdio (npm) + Streamable HTTP remoto en `https://mcp.parcelgps.com/mcp` (Fly `parcelgps-mcp`, ams). Cada petición usa la clave del cliente; nunca una del servidor. Deploy: `flyctl deploy --remote-only` |
 | Cliente HTTP | Fetch nativo |
-| Auth | Hacia el backend: `X-API-Key`. Remoto: `Authorization: Bearer` o `X-API-Key`. `?api_key=` se sigue aceptando para no romper a quien ya lo usa, pero no se recomienda en ningún mensaje ni documento |
+| Auth | Hacia el backend: `X-API-Key`. Remoto: OAuth 2.1 (página propia donde se pega la clave) o la clave en `Authorization: Bearer` o `X-API-Key`. `?api_key=` se sigue aceptando para no romper a quien ya lo usa, pero no se recomienda en ningún mensaje ni documento |
 
 ## Tools disponibles (2.6.0)
 
@@ -147,6 +156,18 @@ contrato.
 
 Cifra pública: «official cadastre of 25 European countries, partial in Sweden and Scotland». Búsqueda por dirección: 24
 países. Ninguna otra.
+
+## OAuth del servidor remoto
+
+- Los tokens llevan la clave del cliente cifrada con `OAUTH_SECRET`. Cambiar el secreto cierra todas las sesiones.
+- Los prefijos `pgat_`, `pgrt_`, `pgco_`, `pgcl_` y `pgsi_` son nuestros. Lo demás que llegue en `Authorization: Bearer` se
+  trata como clave de la API, igual que siempre.
+- La clave se comprueba con `GET /v1/locations/municipalities` sin región: la API mira la clave antes que el parámetro y
+  responde `400 VALIDATION_ERROR` si la clave vale, sin cobrar. Si la API cambia ese orden, hay que cambiar `api-key.ts`.
+- Con `http://localhost` se ignora el puerto al comparar la dirección de vuelta (lo pide Claude Code). El resto, exacto.
+- La página no lleva `form-action` en su CSP ni `Cross-Origin-Opener-Policy`: romperían la vuelta a Claude.
+- No se usa `mcpAuthRouter` del SDK: necesita Express y no anuncia CIMD ni `iss`. Del SDK salen las clases de error.
+- Nunca una clave, un código o un token en un log. El log lleva la ruta sin parámetros.
 
 ## Pricing MCP
 

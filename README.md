@@ -25,7 +25,20 @@ Get a key at **[parcelgps.com/developers](https://www.parcelgps.com/developers)*
 The server runs at **`https://mcp.parcelgps.com/mcp`** (Streamable HTTP). Every tool call runs on your own key, so it
 counts against your own quota. Listing the tools needs no key.
 
-**Claude Code**
+There are two ways in: sign in (OAuth) or send your key in a header.
+
+**Claude, on the web, desktop and mobile: sign in**
+
+1. In [Connectors](https://claude.ai/customize/connectors) choose **Add**, then **Add custom connector**, and enter
+   `https://mcp.parcelgps.com/mcp`.
+2. The first time Claude looks up a parcel it opens our page. Paste your API key and press **Connect**.
+
+Any other client with OAuth works the same way, with the URL and no header. In Claude Code:
+`claude mcp add --transport http parcel-gps https://mcp.parcelgps.com/mcp`, and `/mcp` to sign in. The app never sees your
+key: it gets a token that lasts an hour and renews itself. To close every sign-in at once, revoke the key in
+[your account](https://parcelgps.com/app/developer).
+
+**Claude Code, with the key in a header**
 
 ```bash
 claude mcp add --transport http parcel-gps https://mcp.parcelgps.com/mcp --header "Authorization: Bearer pk_live_your_key_here"
@@ -299,6 +312,14 @@ Details and sign-up: [parcelgps.com/developers](https://www.parcelgps.com/develo
 | `CATASTROGPS_API_KEY` | Yes | | Your API key |
 | `CATASTROGPS_TIMEOUT` | No | `30000` | Request timeout in ms. Official cadastres can be slow |
 | `CATASTROGPS_API_URL` | No | `https://api.parcelgps.com` | API base URL |
+
+The remote server (`node build/http.js`) takes each caller's key and has its own variables:
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `OAUTH_SECRET` | No | | Seals the OAuth codes and tokens. At least 32 bytes. Without it there is no OAuth sign-in, only keys in a header |
+| `MCP_PUBLIC_URL` | No | `https://mcp.parcelgps.com` | Public address of the server, for the OAuth metadata |
+| `MCP_PORT` | No | `3001` | Port |
 
 ## Development
 
