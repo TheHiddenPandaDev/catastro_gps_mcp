@@ -182,6 +182,14 @@
     {
       "name": "get_risks_at_address",
       "description": "Flood, fire, ground motion, drought and five more risks at a postal address in 24 countries (Startup plan)"
+    },
+    {
+      "name": "start_batch",
+      "description": "Up to 100 parcels at once, by reference or address, with the layers of data you choose (Startup plan)"
+    },
+    {
+      "name": "get_batch",
+      "description": "Progress, summary and results of a batch, or its CSV or GeoJSON file (Startup plan)"
     }
   ],
   "user_config": {

@@ -516,3 +516,68 @@ export const CLOSEST_ADDRESSES = [{
   numberMatches: false,
   municipalityMatches: true,
 }];
+
+const BATCH_ID = "0b9d6c1e-2f4a-4f8e-9e63-5a1c2d3e4f50";
+
+export const PENDING_BATCH = {
+  id: BATCH_ID,
+  status: "pending",
+  layers: ["parcel", "risks"],
+  referenceCount: 3,
+  processed: 0,
+  succeeded: 0,
+  failed: 0,
+  unitsCharged: 8,
+  unitsReturned: 0,
+  createdAt: "2026-12-29T10:00:00Z",
+  results: [],
+};
+
+export const FINISHED_BATCH = {
+  ...PENDING_BATCH,
+  status: "partial_failure",
+  processed: 3,
+  succeeded: 2,
+  failed: 1,
+  unitsCharged: 4,
+  unitsReturned: 4,
+  completedAt: "2026-12-29T10:00:09Z",
+  summary: { risks: { flood: { high: 1, none: 1 } } },
+  results: [
+    {
+      index: 0,
+      reference: "46250A01200034",
+      status: "ok",
+      country: "ES",
+      units: 1,
+      layers: { parcel: { reference: "46250A01200034", municipality: "ALZIRA" } },
+      layerErrors: { risks: "There is no data for this layer here. Not charged." },
+    },
+    {
+      index: 1,
+      reference: "9872023VH5797S",
+      address: "Calle Gloria 51, Santa Cruz de Mudela",
+      matchedAddress: "CALLE GLORIA 51",
+      status: "ok",
+      country: "ES",
+      units: 3,
+      layers: { risks: RISKS_AT_ADDRESS },
+    },
+    {
+      index: 2,
+      reference: "",
+      address: "Calle Gloria 510, Santa Cruz de Mudela",
+      status: "not_found",
+      country: "ES",
+      units: 0,
+      error: "No parcel was found at this exact address; similarAddresses has the closest ones. Not charged.",
+      similarAddresses: [{ reference: "9872024VH5797S", address: "CALLE GLORIA 49" }],
+    },
+  ],
+  nextCursor: "3",
+};
+
+export const BATCH_TABLE =
+  "index,reference,status,country,municipality,risks.flood,units,error\n" +
+  "0,46250A01200034,ok,ES,ALZIRA,high,2,\n" +
+  "1,9999999XX9999X,not_found,,,,0,No parcel was found for this reference. Not charged.\n";

@@ -50,6 +50,10 @@ import type {
   FieldQuery,
   ParcelsInArea,
   AreaQuery,
+  Batch,
+  BatchFileFormat,
+  BatchPage,
+  BatchRequest,
   ApiErrorResponse,
 } from "../types/index.js";
 import { USER_AGENT } from "../version.js";
@@ -144,6 +148,10 @@ function retryAfterSeconds(headers: Headers): number | undefined {
   return value !== undefined && value > 0 ? value : undefined;
 }
 
+async function readJson<T>(response: Response): Promise<T> {
+  return (await response.json()) as T;
+}
+
 export class CatastroGPSClient {
   private readonly apiKey: string;
   private readonly baseUrl: string;
@@ -168,6 +176,18 @@ export class CatastroGPSClient {
   }
 
   private async send<T>(method: "GET" | "POST", path: string, params?: QueryParams, body?: unknown): Promise<T> {
+    const { content, quota } = await this.request(method, path, readJson<T>, params, body);
+    if (quota && content && typeof content === "object") return { ...content, quota };
+    return content;
+  }
+
+  private async request<T>(
+    method: "GET" | "POST",
+    path: string,
+    read: (response: Response) => Promise<T>,
+    params?: QueryParams,
+    body?: unknown,
+  ): Promise<{ content: T; quota?: Quota }> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), this.timeout);
     const headers: Record<string, string> = {
@@ -201,11 +221,7 @@ export class CatastroGPSClient {
         );
       }
 
-      const payload = (await response.json()) as T;
-      if (quota && payload && typeof payload === "object") {
-        return { ...payload, quota } as T;
-      }
-      return payload;
+      return { content: await read(response), quota };
     } catch (error) {
       if (error instanceof CatastroGPSApiError) throw error;
       if (error instanceof Error && error.name === "AbortError") {
@@ -223,6 +239,10 @@ export class CatastroGPSClient {
 
   private parcelPath(reference: string, suffix = ""): string {
     return `/v1/parcels/${encodeURIComponent(reference)}${suffix}`;
+  }
+
+  private batchPath(id: string): string {
+    return `/v1/batch/${encodeURIComponent(id)}`;
   }
 
   private about<T>(place: Place, topic: string, params: QueryParams = {}): Promise<T> {
@@ -381,6 +401,18 @@ export class CatastroGPSClient {
 
   async searchArea(query: AreaQuery): Promise<ApiResponse<ParcelsInArea>> {
     return this.send("GET", "/v1/search/area", query);
+  }
+
+  async startBatch(request: BatchRequest): Promise<ApiResponse<Batch>> {
+    return this.send("POST", "/v1/batch", undefined, request);
+  }
+
+  async getBatch(id: string, page: BatchPage = {}): Promise<ApiResponse<Batch>> {
+    return this.send("GET", this.batchPath(id), page);
+  }
+
+  async getBatchFile(id: string, format: BatchFileFormat): Promise<{ content: string; quota?: Quota }> {
+    return this.request("GET", this.batchPath(id), (response) => response.text(), { format });
   }
 
   async compareParcels(parcels: Array<{ reference: string; country: string }>): Promise<ApiResponse<CompareData>> {

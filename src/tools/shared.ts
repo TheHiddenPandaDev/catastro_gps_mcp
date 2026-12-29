@@ -35,7 +35,7 @@ const FRIENDLY_MESSAGES: Record<string, string> = {
   MCP_NETWORK: "Could not reach the CatastroGPS API. Check your connection or CATASTROGPS_API_URL.",
 };
 
-const EXPLAINED_BY_THE_API = new Set(["KEY_LAYER_001"]);
+const EXPLAINED_BY_THE_API = new Set(["KEY_LAYER_001", "BAT_015", "BAT_016"]);
 
 const PLAN_REFUSED = "KEY_PLAN_001";
 const PLAN_REFUSED_ADVICE = "Nothing was charged. Do not call it again with this key: it would get the same answer.";
@@ -133,6 +133,13 @@ export function readOnlyTool(title: string): TitledTool {
   return {
     title,
     annotations: { title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  };
+}
+
+export function sendingTool(title: string): TitledTool {
+  return {
+    title,
+    annotations: { title, readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   };
 }
 

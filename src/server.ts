@@ -35,6 +35,8 @@ import { registerSearchFields } from "./tools/search-fields.js";
 import { registerSearchArea } from "./tools/search-area.js";
 import { registerGetParcelCompanies } from "./tools/get-parcel-companies.js";
 import { registerGetRisksAtAddress } from "./tools/get-risks-at-address.js";
+import { registerStartBatch } from "./tools/start-batch.js";
+import { registerGetBatch } from "./tools/get-batch.js";
 import { SERVER_VERSION } from "./version.js";
 import type { ServerConfig } from "./types/index.js";
 
@@ -84,6 +86,8 @@ export function createServer(config: ServerConfig): McpServer {
   registerSearchArea(server, client);
   registerGetParcelCompanies(server, client);
   registerGetRisksAtAddress(server, client);
+  registerStartBatch(server, client);
+  registerGetBatch(server, client);
 
   return server;
 }

@@ -72,6 +72,16 @@ export const EXACT_ADDRESS_COUNTRIES = [
   "EE", "LV", "LT", "SI", "SK", "BG", "GR", "CY", "LU", "IS", "IE", "PT",
 ] as const;
 
+export const BATCH_COUNTRIES = [
+  "ES", "PV", "NA", "PT", "FR", "IT", "DE", "AT", "BE", "NL", "LU", "PL", "CZ", "SK",
+  "SI", "HR", "BG", "GR", "CY", "DK", "SE", "NO", "FI", "IS", "EE", "LV", "LT", "IE",
+] as const;
+
+export const BATCH_LAYERS = [
+  "parcel", "risks", "water", "soil", "protections", "services", "planning", "land-value", "sales", "buildings",
+  "energy", "weather", "notices", "changes", "grid", "crop-history", "building-permits", "eudr", "companies",
+] as const;
+
 export const UNITS_COUNTRIES = ["ES", "PV", "NA"] as const;
 export type UnitsCountryCode = (typeof UNITS_COUNTRIES)[number];
 
@@ -1277,6 +1287,53 @@ export interface CropFieldPage extends LicensedAnswer {
   nextCursor?: string;
   landUseOnly?: boolean;
 }
+
+export interface BatchRow {
+  reference?: string;
+  address?: string;
+  country?: string;
+}
+
+export type BatchRequest = Partial<WeatherPeriod> & {
+  references: BatchRow[];
+  layers?: string[];
+  country?: string;
+};
+
+export interface BatchResult {
+  index: number;
+  reference: string;
+  address?: string;
+  matchedAddress?: string;
+  status: string;
+  country?: string;
+  units: number;
+  layers?: Record<string, unknown>;
+  layerErrors?: Record<string, string>;
+  error?: string;
+  similarAddresses?: Array<{ reference?: string; address: string }>;
+}
+
+export interface Batch {
+  id: string;
+  status: string;
+  layers: string[];
+  referenceCount: number;
+  processed: number;
+  succeeded: number;
+  failed: number;
+  unitsCharged: number;
+  unitsReturned: number;
+  createdAt: string;
+  completedAt?: string;
+  summary?: Record<string, Record<string, Record<string, number>>>;
+  results: BatchResult[];
+  nextCursor?: string;
+}
+
+export type BatchPage = { limit?: number; cursor?: string };
+
+export type BatchFileFormat = "csv" | "geojson";
 
 export interface ApiErrorResponse {
   success: false;

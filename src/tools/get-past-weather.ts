@@ -8,12 +8,10 @@ import {
   type Weather,
   type WeatherDay,
   type WeatherHighlight,
-  type WeatherPeriod,
 } from "../types/index.js";
+import { periodFrom, periodShape } from "./period.js";
 import { placeFrom, placeShape } from "./place.js";
-import { compact, credits, errorResult, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
-
-const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+import { compact, credits, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 const MEASURED_NAMES: Record<MeasuredWeather, string> = {
   rainMm: "rain_mm",
@@ -41,12 +39,6 @@ type Highlights<K extends string> = Partial<Record<K, WeatherHighlight>>;
 
 function entriesOf<K extends string, V>(values: Partial<Record<K, V>>): Array<[K, V]> {
   return Object.entries(values) as Array<[K, V]>;
-}
-
-function periodFrom(date?: string, from?: string, to?: string): WeatherPeriod | undefined {
-  if (date && !from && !to) return { date };
-  if (!date && from && to) return { from, to };
-  return undefined;
 }
 
 function describeHighlights<K extends string>(
@@ -119,16 +111,14 @@ export function registerGetPastWeather(server: McpServer, client: CatastroGPSCli
         `not a forecast. ${fromPlan("Startup")} Costs 1 unit whatever the days, 0 when there is nothing.`,
       inputSchema: z.object({
         ...placeShape(SUPPORTED_COUNTRIES, "omit it to auto-detect. UK (Scotland) works only with a point."),
-        date: z.string().regex(DAY_PATTERN).optional().describe("One day, YYYY-MM-DD. Pass it, or 'from' and 'to'"),
-        from: z.string().regex(DAY_PATTERN).optional().describe("First day of a period of up to 31 days, YYYY-MM-DD"),
-        to: z.string().regex(DAY_PATTERN).optional().describe("Last day of the period, YYYY-MM-DD"),
+        ...periodShape(),
       }).strict(),
     },
     async ({ date, from, to, ...input }) => {
       const { place, error } = placeFrom(input);
       if (error) return error;
-      const period = periodFrom(date, from, to);
-      if (!period) return errorResult("MCP_006", "Pass 'date' for one day, or both 'from' and 'to' for a period.");
+      const { period, error: periodError } = periodFrom({ date, from, to });
+      if (periodError) return periodError;
       try {
         const { data, quota } = await client.getWeather(place, period);
         return jsonResult(describeWeather(data), quota);

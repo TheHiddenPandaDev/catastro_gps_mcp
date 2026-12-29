@@ -23,6 +23,7 @@ describe("MCP tools", () => {
     expect(tools.map((t) => t.name).sort()).toEqual([
       "compare_parcels",
       "get_agriculture",
+      "get_batch",
       "get_boundaries",
       "get_building_permits",
       "get_buildings",
@@ -56,6 +57,7 @@ describe("MCP tools", () => {
       "search_area",
       "search_fields",
       "search_parcels",
+      "start_batch",
     ]);
   });
 
@@ -684,7 +686,7 @@ describe("MCP tools", () => {
     const { tools } = await client.listTools();
     const strict = tools.filter(({ description }) => description?.includes("From the "));
 
-    expect(strict).toHaveLength(15);
+    expect(strict).toHaveLength(17);
     for (const { name } of strict) {
       const result = await client.callTool({ name, arguments: { made_up: 1 } });
       expect(result.isError).toBe(true);
