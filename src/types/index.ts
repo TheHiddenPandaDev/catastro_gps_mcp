@@ -67,6 +67,11 @@ export const ADDRESS_COUNTRIES = [
 ] as const;
 export type AddressCountryCode = (typeof ADDRESS_COUNTRIES)[number];
 
+export const EXACT_ADDRESS_COUNTRIES = [
+  "ES", "FR", "IT", "DE", "AT", "NL", "BE", "PL", "CZ", "DK", "NO", "FI",
+  "EE", "LV", "LT", "SI", "SK", "BG", "GR", "CY", "LU", "IS", "IE", "PT",
+] as const;
+
 export const UNITS_COUNTRIES = ["ES", "PV", "NA"] as const;
 export type UnitsCountryCode = (typeof UNITS_COUNTRIES)[number];
 
@@ -303,6 +308,21 @@ export interface AddressCandidatesData {
   query?: { text?: string; street?: string; number?: number; municipality?: string; postalCode?: string };
   candidates: AddressCandidate[] | null;
   attribution?: string;
+}
+
+export interface RiskItem {
+  key: string;
+  level: string;
+  summary: string;
+}
+
+export interface RisksAtAddress {
+  reference: string;
+  country: string;
+  address: string;
+  layer: string;
+  items: RiskItem[];
+  attribution: string;
 }
 
 export interface Unit {

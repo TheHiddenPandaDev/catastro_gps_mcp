@@ -16,6 +16,7 @@ import type {
   CompareData,
   CoordinatesSearchData,
   AddressCandidatesData,
+  RisksAtAddress,
   UnitsPageData,
   ResolveData,
   SubparcelsData,
@@ -269,6 +270,10 @@ export class CatastroGPSClient {
 
   async searchAddressCandidates(address: string, country?: string, limit?: number): Promise<ApiResponse<AddressCandidatesData>> {
     return this.send("GET", "/v1/search/address/candidates", { q: address, country, limit });
+  }
+
+  async getRisksAtAddress(address: string, country?: string): Promise<ApiResponse<RisksAtAddress>> {
+    return this.send("GET", "/v1/search/risks", { address, country });
   }
 
   async getUnits(reference: string, country?: string, cursor?: string): Promise<ApiResponse<UnitsPageData>> {

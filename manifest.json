@@ -45,7 +45,7 @@
   "tools": [
     {
       "name": "get_parcel",
-      "description": "Parcel by cadastral reference or coordinates (28 full cadastres; Scotland partial)"
+      "description": "Parcel by cadastral reference or coordinates (25 full cadastres; Sweden and Scotland partial)"
     },
     {
       "name": "search_address",
@@ -178,6 +178,10 @@
     {
       "name": "get_parcel_companies",
       "description": "Companies and public bodies with a right on a French parcel (Growth plan)"
+    },
+    {
+      "name": "get_risks_at_address",
+      "description": "Flood, fire, ground motion, drought and five more risks at a postal address in 24 countries (Startup plan)"
     }
   ],
   "user_config": {

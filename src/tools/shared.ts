@@ -24,7 +24,7 @@ const FRIENDLY_MESSAGES: Record<string, string> = {
     "priced. Nothing was charged.",
   NOT_FOUND: "Nothing found. Check the reference (or address) and the country code.",
   VALIDATION_ERROR: "Invalid input. Check the reference format for this country.",
-  CNV_COVERAGE: "That reference or point is in a country that is not covered yet.",
+  CNV_COVERAGE: "That reference, address or point is in a country that is not covered yet.",
   CNV_AMBIGUOUS: "The reference matches several countries. Call again with one of the candidate country codes.",
   CNV_PLACE_NAME: "That looks like a place name, not a cadastral reference. Use coordinates or search_address instead.",
   SERVICE_UNAVAILABLE: "The official cadastre for this country is not responding. Try again in a few minutes.",
@@ -34,6 +34,8 @@ const FRIENDLY_MESSAGES: Record<string, string> = {
   MCP_TIMEOUT: "The request timed out. Official cadastres can be slow; try again or raise CATASTROGPS_TIMEOUT.",
   MCP_NETWORK: "Could not reach the CatastroGPS API. Check your connection or CATASTROGPS_API_URL.",
 };
+
+const EXPLAINED_BY_THE_API = new Set(["KEY_LAYER_001"]);
 
 const PLAN_REFUSED = "KEY_PLAN_001";
 const PLAN_REFUSED_ADVICE = "Nothing was charged. Do not call it again with this key: it would get the same answer.";
@@ -57,6 +59,7 @@ function friendlyMessageForError(error: CatastroGPSApiError): string | undefined
 export function friendlyMessageFor(code: string, status: number): string | undefined {
   const byCode = FRIENDLY_MESSAGES[code];
   if (byCode) return byCode;
+  if (EXPLAINED_BY_THE_API.has(code)) return undefined;
   if (status === 401 || status === 403) return FRIENDLY_MESSAGES.UNAUTHORIZED;
   if (status === 429) return FRIENDLY_MESSAGES.RATE_LIMIT_EXCEEDED;
   if (status >= 500) return "The CatastroGPS API is having trouble right now. Try again in a few minutes; failed calls are not charged.";

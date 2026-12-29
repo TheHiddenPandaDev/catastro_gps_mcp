@@ -6,6 +6,7 @@ import {
   COORDINATES_ONLY_COUNTRIES,
   COUNTRY_CODES_TEXT,
   ENERGY_COUNTRIES,
+  EXACT_ADDRESS_COUNTRIES,
   FIELD_COUNTRIES,
   LAND_VALUE_COUNTRIES,
   MARKET_COUNTRIES,
@@ -46,6 +47,7 @@ describe("country lists", () => {
     ["crop history", CROP_HISTORY_COUNTRIES, 6],
     ["building permits", PERMIT_COUNTRIES, 1],
     ["crop fields", FIELD_COUNTRIES, 19],
+    ["exact addresses", EXACT_ADDRESS_COUNTRIES, 24],
   ] as const)("limit %s to countries with references, once each", (_topic, countries, total) => {
     expect(REFERENCE_COUNTRIES).toEqual(expect.arrayContaining([...countries]));
     expect(new Set(countries).size).toBe(total);

@@ -490,3 +490,29 @@ export const PARCELS_IN_AREA = {
   ...CREDITS,
   sources: [{ ...SOURCE, dataDate: "2026-12" }],
 };
+
+export const RISKS_AT_ADDRESS = {
+  reference: "9872023VH5797S",
+  country: "ES",
+  address: "CALLE GLORIA 51",
+  layer: "risks",
+  items: [
+    { key: "flood", level: "none", summary: "The parcel is outside the mapped flood zones." },
+    { key: "heat", level: "high", summary: "Very hot days are frequent here." },
+  ],
+  attribution: "Source: Catastro GPS",
+};
+
+export const CLOSEST_ADDRESSES = [{
+  reference: "9872024VH5797S",
+  country: "ES",
+  address: "CALLE GLORIA 49",
+  number: 49,
+  municipality: "SANTA CRUZ DE MUDELA",
+  region: "CIUDAD REAL",
+  latitude: 38.64,
+  longitude: -3.46,
+  confidence: 0.6,
+  numberMatches: false,
+  municipalityMatches: true,
+}];
