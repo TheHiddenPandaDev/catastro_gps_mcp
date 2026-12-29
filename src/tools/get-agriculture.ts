@@ -2,13 +2,13 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { AGRICULTURE_COUNTRIES } from "../types/index.js";
-import { handleToolError, jsonResult } from "./shared.js";
+import { handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 export function registerGetAgriculture(server: McpServer, client: CatastroGPSClient): void {
   server.registerTool(
     "get_agriculture",
     {
-      title: "Get Agricultural Data",
+      ...readOnlyTool("Get Agricultural Data"),
       description:
         "Agricultural context for a rural parcel: land use and main crop from the agricultural " +
         "parcel registry (SIGPAC in Spain, with slope, altitude and irrigation), vegetation index " +

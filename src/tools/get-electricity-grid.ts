@@ -8,7 +8,7 @@ import {
   type GridLine,
   type GridSubstation,
 } from "../types/index.js";
-import { compact, credits, fromPlan, handleToolError, jsonResult } from "./shared.js";
+import { compact, credits, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 const MAX_RADIUS_M = 50000;
 const MAX_RESULTS = 10;
@@ -59,7 +59,7 @@ export function registerGetElectricityGrid(server: McpServer, client: CatastroGP
   server.registerTool(
     "get_electricity_grid",
     {
-      title: "Get Electricity Grid near a Parcel",
+      ...readOnlyTool("Get Electricity Grid near a Parcel"),
       description:
         "Electricity grid around a parcel, for a solar, battery, charging or industrial project: the nearest " +
         "substations and power lines of 30 kV or more, whether a line crosses the parcel, and the nearest " +

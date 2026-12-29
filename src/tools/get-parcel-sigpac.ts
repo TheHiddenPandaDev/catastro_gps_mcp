@@ -3,7 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { CROP_LANGUAGES, SIGPAC_COUNTRIES } from "../types/index.js";
 import type { SIGPACEnclosure } from "../types/index.js";
-import { compact, handleToolError, jsonResult } from "./shared.js";
+import { compact, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 function mapEnclosure(row: SIGPACEnclosure, includeGeometry: boolean | undefined): Record<string, unknown> {
   return {
@@ -31,7 +31,7 @@ export function registerGetParcelSIGPAC(server: McpServer, client: CatastroGPSCl
   server.registerTool(
     "get_parcel_sigpac",
     {
-      title: "Get Parcel SIGPAC Enclosures",
+      ...readOnlyTool("Get Parcel SIGPAC Enclosures"),
       description:
         "Every SIGPAC enclosure (recinto) of a Spanish parcel, the CAP land parcel identification system: " +
         "SIGPAC id, land-use code (TA, OV, VI, FY, PS...) with its name in the requested language, area in " +

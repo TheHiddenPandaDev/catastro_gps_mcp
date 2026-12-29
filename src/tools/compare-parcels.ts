@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { COMPARE_COUNTRIES, type CompareItem } from "../types/index.js";
-import { handleToolError, jsonResult } from "./shared.js";
+import { handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 function summarize(item: CompareItem) {
   if (item.error) {
@@ -33,7 +33,7 @@ export function registerCompareParcels(server: McpServer, client: CatastroGPSCli
   server.registerTool(
     "compare_parcels",
     {
-      title: "Compare Parcels",
+      ...readOnlyTool("Compare Parcels"),
       description:
         "Compare 2 or 3 parcels side by side: location, solar potential, agricultural use and " +
         "investment score (0-100 with rating). Parcels can be in different countries: ES (Spain, " +

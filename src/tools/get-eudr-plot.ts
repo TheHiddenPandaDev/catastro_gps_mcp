@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { REFERENCE_COUNTRIES, type EudrPlot } from "../types/index.js";
-import { compact, credits, fromPlan, handleToolError, jsonResult } from "./shared.js";
+import { compact, credits, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 const MAX_NAME_LENGTH = 150;
 const MAX_POINTS_SHOWN = 100;
@@ -19,7 +19,7 @@ export function registerGetEudrPlot(server: McpServer, client: CatastroGPSClient
   server.registerTool(
     "get_eudr_plot",
     {
-      title: "Get EUDR Plot",
+      ...readOnlyTool("Get EUDR Plot"),
       description:
         "What the EU Deforestation Regulation (EUDR) asks about a plot where wood, cattle, soy, cocoa, coffee, palm " +
         "oil or rubber was produced: its geolocation, as the GeoJSON file that the EU information system accepts, " +

@@ -2,13 +2,13 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { SITE_ANALYSIS_COUNTRIES } from "../types/index.js";
-import { handleToolError, jsonResult, sitePoint } from "./shared.js";
+import { handleToolError, jsonResult, readOnlyTool, sitePoint } from "./shared.js";
 
 export function registerGetGroundMotion(server: McpServer, client: CatastroGPSClient): void {
   server.registerTool(
     "get_ground_motion",
     {
-      title: "Get Ground Motion (Subsidence)",
+      ...readOnlyTool("Get Ground Motion (Subsidence)"),
       description:
         "Whether the ground under the parcel sinks or rises and how fast, measured by satellite radar " +
         "(Copernicus European Ground Motion Service, EGMS L3 Ortho, Sentinel-1 InSAR, 100 m grid, 2020-2024): " +

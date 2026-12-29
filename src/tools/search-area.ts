@@ -3,7 +3,16 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { AREA_COUNTRIES, type AreaShape, type ParcelInArea } from "../types/index.js";
 import { boxInput, cornersOf, latitudeInput, longitudeInput, onlyOne } from "./place.js";
-import { compact, credits, errorResult, fromPlan, handleToolError, jsonResult, notListed } from "./shared.js";
+import {
+  compact,
+  credits,
+  errorResult,
+  fromPlan,
+  handleToolError,
+  jsonResult,
+  notListed,
+  readOnlyTool,
+} from "./shared.js";
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
@@ -30,7 +39,7 @@ export function registerSearchArea(server: McpServer, client: CatastroGPSClient)
   server.registerTool(
     "search_area",
     {
-      title: "Search Parcels Inside an Area",
+      ...readOnlyTool("Search Parcels Inside an Area"),
       description:
         "Every cadastral parcel inside a circle, a rectangle or a polygon of up to 10 km², with its reference, a " +
         "point inside it, its measured area and how much of it lies inside. total counts them all; parcels lists " +

@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { ENERGY_COUNTRIES, type EnergyCertificate, type EnergyRatings } from "../types/index.js";
-import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult } from "./shared.js";
+import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 const MAX_CERTIFICATES = 10;
 
@@ -40,7 +40,7 @@ export function registerGetEnergyCertificates(server: McpServer, client: Catastr
   server.registerTool(
     "get_energy_certificates",
     {
-      title: "Get Energy Certificates",
+      ...readOnlyTool("Get Energy Certificates"),
       description:
         "Energy certificates registered on a parcel, a building or a dwelling: letters, primary energy, emissions, " +
         `dates, use, area and the dwelling each one is for. The newest ${MAX_CERTIFICATES} are listed and ` +

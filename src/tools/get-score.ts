@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { REFERENCE_COUNTRIES, type ScoreData } from "../types/index.js";
-import { handleToolError, jsonResult } from "./shared.js";
+import { handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 type FactorLevel = "high" | "medium" | "low" | "not_available";
 
@@ -37,7 +37,7 @@ export function registerGetScore(server: McpServer, client: CatastroGPSClient): 
   server.registerTool(
     "get_investment_score",
     {
-      title: "Get Investment Score",
+      ...readOnlyTool("Get Investment Score"),
       description:
         "Investment score (0-100) for a parcel with a rating (excellent, good, moderate, low, " +
         "very_low or no_data) and qualitative factor levels (high/medium/low/not_available), never the formula. " +

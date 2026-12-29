@@ -10,7 +10,7 @@ import {
   type SalesStatistic,
 } from "../types/index.js";
 import { placeFrom, placeShape } from "./place.js";
-import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult } from "./shared.js";
+import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 const MIN_RADIUS_M = 50;
 const MAX_RADIUS_M = 5000;
@@ -56,7 +56,7 @@ export function registerGetNearbySales(server: McpServer, client: CatastroGPSCli
   server.registerTool(
     "get_nearby_sales",
     {
-      title: "Get Prices of Nearby Sales",
+      ...readOnlyTool("Get Prices of Nearby Sales"),
       description:
         "What properties really sold for around a parcel or a point, from the official registers of sales: median " +
         "price and median price per m² by kind of property, with quartiles and each year apart, and how many sales " +

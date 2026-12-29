@@ -2,13 +2,13 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { CROP_LANGUAGES } from "../types/index.js";
-import { handleToolError, jsonResult } from "./shared.js";
+import { handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 export function registerGetCropCatalog(server: McpServer, client: CatastroGPSClient): void {
   server.registerTool(
     "get_crop_catalog",
     {
-      title: "Get Crop Catalog",
+      ...readOnlyTool("Get Crop Catalog"),
       description:
         "Free and without quota: every crop or land-use code that can appear as crop_code (Spanish " +
         "Catastro codes, the foral codes of Alava, Bizkaia, Gipuzkoa and Navarre, and the Austrian, " +

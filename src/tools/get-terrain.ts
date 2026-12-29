@@ -2,13 +2,13 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { SITE_ANALYSIS_COUNTRIES } from "../types/index.js";
-import { handleToolError, jsonResult, sitePoint } from "./shared.js";
+import { handleToolError, jsonResult, readOnlyTool, sitePoint } from "./shared.js";
 
 export function registerGetTerrain(server: McpServer, client: CatastroGPSClient): void {
   server.registerTool(
     "get_terrain",
     {
-      title: "Get Terrain, Protected Areas and Climate",
+      ...readOnlyTool("Get Terrain, Protected Areas and Climate"),
       description:
         "Relief of the parcel computed over its outline from Copernicus DEM GLO-30 (30 m): mean/min/max " +
         "elevation, mean and maximum slope with class and distribution, share steeper than 10 %, dominant " +

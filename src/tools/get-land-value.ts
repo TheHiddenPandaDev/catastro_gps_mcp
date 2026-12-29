@@ -3,7 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { LAND_VALUE_COUNTRIES, type Farmland, type OfficialLandValue } from "../types/index.js";
 import { placeFrom, placeShape } from "./place.js";
-import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult } from "./shared.js";
+import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 const MAX_OFFICIAL_VALUES = 10;
 
@@ -60,7 +60,7 @@ export function registerGetLandValue(server: McpServer, client: CatastroGPSClien
   server.registerTool(
     "get_land_value",
     {
-      title: "Get Official Land Value",
+      ...readOnlyTool("Get Official Land Value"),
       description:
         "Official price of the land of a parcel or at a point. Germany: the official land value per m² of every " +
         "price zone the parcel touches, with the share inside each one and the kind of plot it is meant for, in " +

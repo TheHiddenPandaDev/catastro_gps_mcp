@@ -3,7 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { MARKET_COUNTRIES } from "../types/index.js";
 import type { CropLandPrice, OfficialZonePrice, ZonePrices } from "../types/index.js";
-import { compact, handleToolError, jsonResult } from "./shared.js";
+import { compact, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 function zonePrice(price: OfficialZonePrice | undefined): Record<string, unknown> | null {
   if (!price) return null;
@@ -42,7 +42,7 @@ export function registerGetMarket(server: McpServer, client: CatastroGPSClient):
   server.registerTool(
     "get_market_data",
     {
-      title: "Get Market Data",
+      ...readOnlyTool("Get Market Data"),
       description:
         "Paid API plans only (Developer, Startup, Growth, Enterprise): with a Free-plan key it answers " +
         "KEY_PLAN_001 and nothing is charged. Rural land only: prices the land of any rural parcel in Spain (ES, " +

@@ -12,6 +12,7 @@ import {
   handleToolError,
   jsonResult,
   notListed,
+  readOnlyTool,
 } from "./shared.js";
 
 const DEFAULT_LIMIT = 10;
@@ -40,7 +41,7 @@ export function registerSearchFields(server: McpServer, client: CatastroGPSClien
   server.registerTool(
     "search_fields",
     {
-      title: "Search Fields by Crop",
+      ...readOnlyTool("Search Fields by Crop"),
       description:
         "Fields where farmers declared a crop, around a point or inside a rectangle: for example, vineyards of more " +
         "than 2 hectares within 20 km. crops and total add up every field that matches; fields lists the first " +

@@ -8,7 +8,16 @@ import {
   type CropHistory,
   type DeclaredCrop,
 } from "../types/index.js";
-import { compact, credits, errorResult, firstOf, fromPlan, handleToolError, jsonResult } from "./shared.js";
+import {
+  compact,
+  credits,
+  errorResult,
+  firstOf,
+  fromPlan,
+  handleToolError,
+  jsonResult,
+  readOnlyTool,
+} from "./shared.js";
 
 const FIRST_CAMPAIGN = 2015;
 const MAX_CROPS_A_YEAR = 5;
@@ -62,7 +71,7 @@ export function registerGetCropHistory(server: McpServer, client: CatastroGPSCli
   server.registerTool(
     "get_crop_history",
     {
-      title: "Get Crop History",
+      ...readOnlyTool("Get Crop History"),
       description:
         "What farmers declared on a parcel each year for EU farm aid: the main crop, every other one with its area, " +
         "how often each one came back, since when the latest one repeats and since when the land is permanent " +

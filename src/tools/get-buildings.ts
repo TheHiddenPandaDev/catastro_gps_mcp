@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { REFERENCE_COUNTRIES, type Building, type ParcelBuildings } from "../types/index.js";
-import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult } from "./shared.js";
+import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 const MAX_BUILDINGS = 20;
 const OPEN_MAP = "community";
@@ -40,7 +40,7 @@ export function registerGetBuildings(server: McpServer, client: CatastroGPSClien
   server.registerTool(
     "get_buildings",
     {
-      title: "Get Buildings on a Parcel",
+      ...readOnlyTool("Get Buildings on a Parcel"),
       description:
         "Buildings that stand on a parcel: use, condition, height, floors, construction year, dwellings and floor " +
         "area where the official register has them, and how much of the parcel is built on. in_register=false marks " +

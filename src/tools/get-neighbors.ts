@@ -2,13 +2,13 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { REFERENCE_COUNTRIES } from "../types/index.js";
-import { handleToolError, jsonResult } from "./shared.js";
+import { handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 export function registerGetNeighbors(server: McpServer, client: CatastroGPSClient): void {
   server.registerTool(
     "get_neighbors",
     {
-      title: "Get Neighboring Parcels",
+      ...readOnlyTool("Get Neighboring Parcels"),
       description:
         "Parcels that touch or surround a parcel (up to 60), each with its cadastral reference and " +
         "centre point. Spain from the official cadastre; other countries from our own copy where we " +

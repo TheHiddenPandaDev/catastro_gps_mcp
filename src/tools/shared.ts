@@ -1,3 +1,4 @@
+import type { ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
 import { CatastroGPSApiError } from "../client/catastrogps-api.js";
 import type { LicensedAnswer, Quota } from "../types/index.js";
 
@@ -121,6 +122,15 @@ export function compact<T extends Record<string, unknown>>(value: T): Partial<T>
   return Object.fromEntries(
     Object.entries(value).filter(([, v]) => v !== undefined && v !== null && v !== ""),
   ) as Partial<T>;
+}
+
+type TitledTool = { title: string; annotations: ToolAnnotations };
+
+export function readOnlyTool(title: string): TitledTool {
+  return {
+    title,
+    annotations: { title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  };
 }
 
 export function fromPlan(plan: "Developer" | "Startup" | "Growth"): string {

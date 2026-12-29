@@ -9,7 +9,7 @@ import {
   type PermitTally,
 } from "../types/index.js";
 import { placeFrom, placeShape } from "./place.js";
-import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult } from "./shared.js";
+import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 const MIN_RADIUS_M = 50;
 const MAX_RADIUS_M = 5000;
@@ -54,7 +54,7 @@ export function registerGetBuildingPermits(server: McpServer, client: CatastroGP
   server.registerTool(
     "get_building_permits",
     {
-      title: "Get Building Permits",
+      ...readOnlyTool("Get Building Permits"),
       description:
         "Building permits granted in France since 2013 on a parcel and around it, or around a point: kind of works, " +
         "homes, floor area, dates, state of the works, address, every parcel and the company or public body that " +

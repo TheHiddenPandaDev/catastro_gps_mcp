@@ -3,7 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { PLANNING_COUNTRIES, type PlanningZone } from "../types/index.js";
 import { placeFrom, placeShape } from "./place.js";
-import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult } from "./shared.js";
+import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 const MAX_ZONES = 10;
 
@@ -40,7 +40,7 @@ export function registerGetPlanning(server: McpServer, client: CatastroGPSClient
   server.registerTool(
     "get_planning",
     {
-      title: "Get Planning Zones",
+      ...readOnlyTool("Get Planning Zones"),
       description:
         "What may be built on a parcel or at a point: every planning zone it touches, the share of the parcel " +
         "inside each one, the class of the land (urban, to be developed, rural), the main use, the plan and the " +

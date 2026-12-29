@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { UNITS_COUNTRIES, type Construction, type Unit } from "../types/index.js";
-import { compact, handleToolError, jsonResult } from "./shared.js";
+import { compact, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 function unit(item: Unit) {
   return compact({
@@ -33,7 +33,7 @@ export function registerGetUnits(server: McpServer, client: CatastroGPSClient): 
   server.registerTool(
     "get_units",
     {
-      title: "Get Units of a Building (Spain)",
+      ...readOnlyTool("Get Units of a Building (Spain)"),
       description:
         "Every unit (dwelling, shop, garage, storage) of a Spanish building (finca), up to 200 per page, " +
         "with stair, floor, door, use, area, participation coefficient and year. Spain only: ES (14-character " +

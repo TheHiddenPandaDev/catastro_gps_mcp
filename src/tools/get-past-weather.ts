@@ -11,7 +11,7 @@ import {
   type WeatherPeriod,
 } from "../types/index.js";
 import { placeFrom, placeShape } from "./place.js";
-import { compact, credits, errorResult, fromPlan, handleToolError, jsonResult } from "./shared.js";
+import { compact, credits, errorResult, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -107,7 +107,7 @@ export function registerGetPastWeather(server: McpServer, client: CatastroGPSCli
   server.registerTool(
     "get_past_weather",
     {
-      title: "Get Past Weather",
+      ...readOnlyTool("Get Past Weather"),
       description:
         "Weather of a finished day, or of a period of up to 31 days, on a parcel or at a point, since 1981: rain, " +
         "strongest gust, highest and lowest temperature, snow. For a storm claim, a frost or the rain that stopped " +

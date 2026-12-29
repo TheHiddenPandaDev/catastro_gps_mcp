@@ -2,13 +2,13 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { VALUE_HISTORY_COUNTRIES } from "../types/index.js";
-import { handleToolError, jsonResult } from "./shared.js";
+import { handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 export function registerGetValueHistory(server: McpServer, client: CatastroGPSClient): void {
   server.registerTool(
     "get_value_history",
     {
-      title: "Get Parcel History",
+      ...readOnlyTool("Get Parcel History"),
       description:
         "Paid API plans only: with a Free-plan key it answers KEY_PLAN_001 and nothing is charged. " +
         "Snapshots of a parcel as the official cadastre reported it over time: area and land use, " +

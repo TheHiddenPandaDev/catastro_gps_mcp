@@ -1,13 +1,13 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
-import { handleToolError, jsonResult } from "./shared.js";
+import { handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 export function registerListStreets(server: McpServer, client: CatastroGPSClient): void {
   server.registerTool(
     "list_streets",
     {
-      title: "List Spanish Streets",
+      ...readOnlyTool("List Spanish Streets"),
       description:
         "Streets of one Spanish municipality as the cadastre writes them (type code such as CL or AV, " +
         "name and full name), optionally filtered by part of the name. Spain only (common territory). " +

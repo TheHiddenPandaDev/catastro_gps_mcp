@@ -2,13 +2,13 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { CROP_LANGUAGES, REFERENCE_COUNTRIES } from "../types/index.js";
-import { compact, handleToolError, jsonResult } from "./shared.js";
+import { compact, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 export function registerGetParcelSubparcels(server: McpServer, client: CatastroGPSClient): void {
   server.registerTool(
     "get_parcel_subparcels",
     {
-      title: "Get Parcel Subparcels",
+      ...readOnlyTool("Get Parcel Subparcels"),
       description:
         "What is on each part of a parcel: every crop or land-use subparcel with a stable crop_code, the " +
         "crop name in the requested language, the original label of the source, area in m2, kind " +

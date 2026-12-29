@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
-import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult } from "./shared.js";
+import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 const MAX_COMPANIES = 20;
 
@@ -9,7 +9,7 @@ export function registerGetParcelCompanies(server: McpServer, client: CatastroGP
   server.registerTool(
     "get_parcel_companies",
     {
-      title: "Get Companies of a French Parcel",
+      ...readOnlyTool("Get Companies of a French Parcel"),
       description:
         "Companies, associations and public bodies with a right on a French parcel, with their SIREN, legal form " +
         "and what right it is (owner, tenant, manager). France only. The official register comes out once a year " +

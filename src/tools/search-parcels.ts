@@ -21,6 +21,7 @@ import {
   handleToolError,
   jsonResult,
   notListed,
+  readOnlyTool,
 } from "./shared.js";
 
 const DEFAULT_LIMIT = 5;
@@ -140,7 +141,7 @@ export function registerSearchParcels(server: McpServer, client: CatastroGPSClie
   server.registerTool(
     "search_parcels",
     {
-      title: "Search Spanish Parcels by Filters",
+      ...readOnlyTool("Search Spanish Parcels by Filters"),
       description:
         "Find parcels in Spain that meet conditions: main use, year built, renovation, dwellings, floors, areas, " +
         "swimming pool, bare land, crop. For example, apartment buildings of more than 20 dwellings built before " +

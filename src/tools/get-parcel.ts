@@ -7,13 +7,13 @@ import {
   CROP_LANGUAGES,
   SUPPORTED_COUNTRIES,
 } from "../types/index.js";
-import { compact, errorResult, handleToolError, jsonResult } from "./shared.js";
+import { compact, errorResult, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 export function registerGetParcel(server: McpServer, client: CatastroGPSClient): void {
   server.registerTool(
     "get_parcel",
     {
-      title: "Get Parcel",
+      ...readOnlyTool("Get Parcel"),
       description:
         "Look up a parcel in the official cadastre of 25 European countries (including the Basque Country and " +
         "Navarre foral cadastres), by its official cadastral reference or by WGS84 coordinates, plus partial " +

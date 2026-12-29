@@ -2,13 +2,13 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { REFERENCE_COUNTRIES } from "../types/index.js";
-import { handleToolError, jsonResult } from "./shared.js";
+import { handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 export function registerGetSolar(server: McpServer, client: CatastroGPSClient): void {
   server.registerTool(
     "get_solar_potential",
     {
-      title: "Get Solar Potential",
+      ...readOnlyTool("Get Solar Potential"),
       description:
         "Photovoltaic potential of a parcel: yearly production, savings, payback, CO2 avoided, optimal tilt and " +
         "orientation. installable_kwp is the installation the figures are for, and potential_kwp the largest one " +

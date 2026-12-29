@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { ADDRESS_COUNTRIES, type AddressCandidate } from "../types/index.js";
-import { compact, handleToolError, jsonResult } from "./shared.js";
+import { compact, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 const DEFAULT_LIMIT = 5;
 const MAX_LIMIT = 10;
@@ -32,7 +32,7 @@ export function registerSearchAddress(server: McpServer, client: CatastroGPSClie
   server.registerTool(
     "search_address",
     {
-      title: "Search Address",
+      ...readOnlyTool("Search Address"),
       description:
         "Turn a postal address typed as free text into cadastral parcels, ranked by confidence (0 to 1; " +
         "0.75 or more means the house number and the municipality match). Spain (default, CartoCiudad; " +

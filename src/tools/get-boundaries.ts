@@ -2,13 +2,13 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { REFERENCE_COUNTRIES } from "../types/index.js";
-import { compact, handleToolError, jsonResult } from "./shared.js";
+import { compact, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
 
 export function registerGetBoundaries(server: McpServer, client: CatastroGPSClient): void {
   server.registerTool(
     "get_boundaries",
     {
-      title: "Get Parcel Boundaries",
+      ...readOnlyTool("Get Parcel Boundaries"),
       description:
         "Get the outline of a cadastral parcel as GeoJSON and/or a [lat, lng] ring, plus its " +
         "centroid and area, for mapping and GIS work. Accepts references from the same " +
