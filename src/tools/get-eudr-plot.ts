@@ -27,7 +27,7 @@ export function registerGetEudrPlot(server: McpServer, client: CatastroGPSClient
         "no_tree_loss_detected or no_tree_cover (less than 10 % of the plot under trees in 2020). " +
         "area_check=differs means that the outline and the registered area do not agree: check that plot before " +
         "it is declared. It is a satellite screening, not a legal assessment: the operator signs the statement. " +
-        `Works in 28 European countries (in Sweden, on its farm blocks). ${fromPlan("Growth")} Costs 5 units.`,
+        `Works in 25 European countries and on the farm blocks of Sweden. ${fromPlan("Growth")} Costs 5 units.`,
       inputSchema: z.object({
         reference: z.string().min(1).describe("Official cadastral reference of the plot"),
         country: z.enum(REFERENCE_COUNTRIES).describe("Country code of the plot. It is written in the file"),

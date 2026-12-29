@@ -44,9 +44,12 @@ mcp/
       get-buildings.ts / get-planning.ts / get-energy-certificates.ts / get-past-weather.ts / get-crop-history.ts /
         get-electricity-grid.ts /
         get-eudr-plot.ts / get-parcel-companies.ts / get-building-permits.ts → Tools de Growth sobre una parcela
+      get-risks-at-address.ts  → Tool del plan Startup: riesgos naturales de la parcela de una dirección
+      start-batch.ts / get-batch.ts → Tools del plan Startup: lotes de hasta 100 parcelas
       search-parcels.ts / search-fields.ts / search-area.ts → Tools del plan Growth que buscan
       place.ts                 → Entradas comunes de lugar: parcela o punto con país, rectángulo, y sus errores
-      shared.ts                → Errores, cuota, créditos (`notice`, `attribution`, `sources`) y recorte de listas
+      period.ts                → Entradas comunes de un día o un periodo, y su error
+      shared.ts                → Errores, anotaciones, cuota, créditos (`notice`, `attribution`, `sources`) y recorte de listas
     version.ts                 → Versión única (package.json, server.json, manifest.json, smithery.yaml la repiten; un test lo vigila)
     types/
       index.ts                 → Tipos TypeScript
@@ -70,7 +73,7 @@ mcp/
 | Cliente HTTP | Fetch nativo |
 | Auth | Hacia el backend: `X-API-Key`. Remoto: `Authorization: Bearer` o `X-API-Key`. `?api_key=` se sigue aceptando para no romper a quien ya lo usa, pero no se recomienda en ningún mensaje ni documento |
 
-## Tools disponibles (2.4.0)
+## Tools disponibles (2.6.0)
 
 Desde 2.0.0 todo va contra la API v1 en inglés (`/v1/...`); las rutas `/api/...` siguen vivas para la web/app pero están deprecadas para clientes de API.
 
@@ -115,7 +118,14 @@ reintenta. Las cuatro que admiten punto van por `/v1/search/...` y piden `countr
 | `search_area` | `GET /v1/search/area` (con `geometry=none`) | Los de `AREA_COUNTRIES` | Growth | 1 por parcela |
 | `get_parcel_companies` | `GET /v1/parcels/:ref/companies?country=FR` | FR | Growth | 1 |
 
-Sin tool a propósito: lotes (`/v1/batch`) y mapas (`/v1/tiles`), que son para programas y no para una conversación.
+| `get_risks_at_address` | `GET /v1/search/risks?address=&country=` | Los 24 de `EXACT_ADDRESS_COUNTRIES` (PV y NA con ES). Solo el número exacto: si no existe, `404` gratis con `details.similarAddresses`. Son los riesgos de hoy: nunca prometer escenarios futuros ni que sirve para la taxonomía de la UE | Startup | 1 |
+| `start_batch` | `POST /v1/batch` | `BATCH_COUNTRIES`. Referencias o direcciones, 100 filas como mucho (la API acepta 1.000). Es la única que no es de solo lectura: llamarla dos veces cobra dos lotes | Startup (cinco capas, Growth) | 1 por fila y capa (`eudr` 5), +1 por dirección |
+| `get_batch` | `GET /v1/batch/:id` (`format=csv` y `geojson` se devuelven como texto) | Los de `start_batch`. 10 filas por página, 50 como mucho; un CSV largo se corta por fila y un GeoJSON largo no se da a medias | Startup | 0 |
+
+Sin tool a propósito: mapas (`/v1/tiles`), que son para programas y no para una conversación.
+
+Anotaciones: cada tool lleva `...readOnlyTool("Título")`, o `...sendingTool("Título")` si envía algo. Un test recorre
+todas las registradas y falla si a una le faltan.
 
 Cuota: el cliente lee de cada respuesta `X-Quota-*` (mensual), `X-Quota-Overage`/`-Balance`/`-Overage-Unit-Price`/
 `-Overage-Remaining` (saldo prepagado), `X-RateLimit-*` (ráfaga por minuto) y `X-Quota-Finca-Cap*` (tope por finca en
@@ -135,7 +145,8 @@ Espejo de `wiredCountries` en `backend/internal/conversion/infrastructure/http/r
 del README. Cada función nueva tiene su lista (`PLANNING_COUNTRIES`, `FIELD_COUNTRIES`…), copiada del enum `country` del
 contrato.
 
-Cifra pública: «official cadastre of 28 European countries, and partial in Scotland». Ninguna otra.
+Cifra pública: «official cadastre of 25 European countries, partial in Sweden and Scotland». Búsqueda por dirección: 24
+países. Ninguna otra.
 
 ## Pricing MCP
 

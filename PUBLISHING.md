@@ -1,5 +1,11 @@
 # Publicar el MCP y los SDKs — checklist para Dani
 
+## Versión 2.6.0 (29-dic-2026): riesgos por dirección y lotes
+
+Herramientas nuevas `get_risks_at_address`, `start_batch` y `get_batch`; anotaciones en todas; la clave, solo por cabecera (la de
+la URL se sigue aceptando). La API ya tiene las dos funciones en producción. Los pasos de abajo valen igual, con
+`catastro-gps-mcp@2.6.0`, y los SDKs van en 2.8.0.
+
 ## Versión 2.5.1 (28-dic-2026): sin Suiza ni Liechtenstein, y los permisos de obra de Francia
 
 Herramienta nueva `get_building_permits` y siete herramientas que pasan al plan Growth. Sustituye a la 2.4.0, que nunca llegó

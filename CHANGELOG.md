@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6.0 (2026-12-29)
+
+- New `get_risks_at_address`, from the Startup plan: flood, sea flooding, wildfire, ground motion, earthquake, drought, water stress, frost and heat of the parcel at a postal address, in 24 countries. The levels describe today's hazard, not climate scenarios for the future. When no parcel has that exact number, the answer costs nothing and brings the closest addresses.
+- New `start_batch` and `get_batch`, from the Startup plan: up to 100 parcels at once, by reference or by postal address, with the layers of data you choose. `get_batch` gives the progress, a summary and each row, or the CSV and GeoJSON files, and is free.
+- Every tool has annotations: a short title and whether it only reads. `start_batch` is the only one that does not.
+- The remote server asks for the key in a header, `Authorization: Bearer` or `X-API-Key`. A key in the URL still works for the clients that already use it.
+- A batch that does not fit in the month (`BAT_015`), a key without an organisation (`BAT_016`) and the monthly limit of different parcels (`KEY_LAYER_001`) keep the explanation of the API: they were told as too many requests or as an invalid key.
+- The descriptions of `get_buildings`, `get_electricity_grid` and `get_eudr_plot` state the coverage of the API: 25 countries, and the farm blocks of Sweden.
+
 ## 2.5.1 (2026-12-28)
 
 - Switzerland and Liechtenstein are no longer available: the licence of their cadastral map only covers our own website and app. A parcel there answers `422`, not charged. The weather and the electricity grid of a point still answer in both. The connector has 25 full cadastres, and part of Sweden and Scotland.
