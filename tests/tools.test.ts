@@ -251,7 +251,6 @@ describe("MCP tools", () => {
     it.each([
       ["Sweden", "SE", "Storgatan 1, Umea"],
       ["Croatia", "HR", "Ilica 1, Zagreb"],
-      ["Denmark", "DK", "Vestergade 1, Aarhus"],
       ["Switzerland", "CH", "Bahnhofstrasse 1, Zurich"],
       ["Liechtenstein", "LI", "Landstrasse 1, Vaduz"],
     ])("rejects %s at the schema", async (_name, country, address) => {

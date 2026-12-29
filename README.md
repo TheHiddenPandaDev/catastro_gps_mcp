@@ -121,7 +121,7 @@ With a lower plan these tools answer `KEY_PLAN_001` with the plan they need, and
 | `get_buildings` | Buildings on the parcel: use, height, floors, year, dwellings, floor area, and which ones are not in the register | Every country by reference | Startup | 1 |
 | `get_planning` | Planning zones the parcel touches, with the share in each one, the class of the land, the plan and its official document. Building limits where they are published as data | ES, PV, NA, FR, BE, NL, LU, IE, DK, EE, LT, AT, CY; in part DE, IT, CZ, FI and LV | Startup | 1 |
 | `get_energy_certificates` | Energy certificates of a parcel, a building or a dwelling: letters, consumption, emissions, dates | ES (12 regions), PV, NA, FR since July 2021, LV since 2013, IT (Piedmont) | Startup | 1 |
-| `get_risks_at_address` | Natural risks of the parcel at a postal address: flood, sea flooding, wildfire, ground motion, earthquake, drought, water stress, frost and heat, each with a level and a sentence. When no parcel has that exact number, the closest addresses, not charged | 23 countries with address search: ES with PV and NA, FR, IT, DE, AT, NL, BE, PL, CZ, NO, FI, EE, LV, LT, SI, SK, BG, GR, CY, LU, IS, IE, PT | Startup | 1 |
+| `get_risks_at_address` | Natural risks of the parcel at a postal address: flood, sea flooding, wildfire, ground motion, earthquake, drought, water stress, frost and heat, each with a level and a sentence. When no parcel has that exact number, the closest addresses, not charged | 24 countries with address search: ES with PV and NA, FR, IT, DE, AT, NL, BE, PL, CZ, NO, FI, EE, LV, LT, SI, SK, BG, GR, CY, LU, IS, IE, PT | Startup | 1 |
 | `start_batch` | Sends up to 100 references or postal addresses at once, with the layers you choose (19: the parcel, risks, soil, planning, sales, weather...), and gives a `batch_id` | Every country by reference; addresses in the same 23 | Startup; Growth for the layers `grid`, `crop-history`, `building-permits`, `eudr` and `companies` | Each row pays for its layers and for finding its address |
 | `get_batch` | Progress of a batch, how many parcels have each level, and the data of each row; or its CSV table or GeoJSON file | Same as `start_batch` | Startup | Free |
 | `get_past_weather` | Rain, strongest gust, temperatures and snow of a finished day or a period of up to 31 days, as the closest official stations measured them, and a model estimate apart | Every country, and Scotland by point. Measured in AT, BE, CH, CZ, DE, DK, EE, FI, FR, IS, LI, LU, LV, NL, NO, SE and Catalonia; estimated in the rest | Startup | 1 |
@@ -180,7 +180,7 @@ What each code answers today (measured against production on 1 October 2026). "P
 | `BE` | Belgium | yes | yes (slow source) | yes | |
 | `PL` | Poland | yes | yes | yes | TERYT parcel IDs |
 | `CZ` `NO` `FI` `EE` | Czechia, Norway, Finland, Estonia | yes | yes | yes | |
-| `DK` | Denmark | yes | yes | no | |
+| `DK` | Denmark | yes | yes | yes | |
 | `LT` `SI` `SK` `BG` | Lithuania, Slovenia, Slovakia, Bulgaria | yes | yes | yes | |
 | `LU` `IS` | Luxembourg, Iceland | yes | yes | yes | |
 | `CY` | Cyprus | yes | yes | yes, low confidence | Few house numbers mapped |

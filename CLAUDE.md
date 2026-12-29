@@ -82,7 +82,7 @@ mcp/
 | Cliente HTTP | Fetch nativo |
 | Auth | Hacia el backend: `X-API-Key`. Remoto: OAuth 2.1 (página propia donde se pega la clave) o la clave en `Authorization: Bearer` o `X-API-Key`. `?api_key=` se sigue aceptando para no romper a quien ya lo usa, pero no se recomienda en ningún mensaje ni documento |
 
-## Tools disponibles (2.6.0)
+## Tools disponibles (2.6.1)
 
 Desde 2.0.0 todo va contra la API v1 en inglés (`/v1/...`); las rutas `/api/...` siguen vivas para la web/app pero están deprecadas para clientes de API.
 

@@ -133,7 +133,7 @@ describe("get_risks_at_address", () => {
 
     expect(description).toContain("From the Startup plan");
     expect(description).toContain("Costs 1 unit");
-    expect(description).toContain("23 countries");
+    expect(description).toContain("24 countries");
     expect(description).toContain("not climate scenarios for the future");
     expect(description).not.toMatch(/taxonomy/i);
   });

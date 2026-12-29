@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.1 (2026-12-29)
+
+- Denmark has address search again: `search_address`, `start_batch` and `get_risks_at_address`, now in 24 countries.
+
 ## 2.6.0 (2026-12-29)
 
 - New `get_risks_at_address`, from the Startup plan: flood, sea flooding, wildfire, ground motion, earthquake, drought, water stress, frost and heat of the parcel at a postal address, in 23 countries. The levels describe today's hazard, not climate scenarios for the future. When no parcel has that exact number, the answer costs nothing and brings the closest addresses.

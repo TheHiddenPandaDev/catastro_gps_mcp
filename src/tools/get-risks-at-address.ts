@@ -16,7 +16,7 @@ export function registerGetRisksAtAddress(server: McpServer, client: CatastroGPS
         "Natural risks of the parcel at a postal address, in one call: flood, sea flooding, wildfire, ground motion, " +
         "earthquake, drought, water stress, frost and heat. Each one has a level (high, medium, low, none, or " +
         "no_data when nothing is known) and a sentence. The levels describe today's hazard, not climate scenarios " +
-        "for the future. Works in 23 countries (Spain with the Basque Country and Navarre; not Bavaria, nor Lisbon, " +
+        "for the future. Works in 24 countries (Spain with the Basque Country and Navarre; not Bavaria, nor Lisbon, " +
         "Porto or Coimbra). Only the exact house number counts: when no parcel has it the answer is NOT_FOUND with " +
         "the closest addresses in similarAddresses; call again with the right one, and ask the user if you are not " +
         `sure which it is. ${fromPlan("Startup")} Costs 1 unit, 0 when nothing is found.`,
