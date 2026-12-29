@@ -21,7 +21,7 @@ mcp/
     index.ts                   → Entrypoint (stdio transport)
     server.ts                  → Setup del server MCP + registro de tools
     http.ts                    → Entrypoint remoto (Streamable HTTP, sin estado) — desplegado en Fly `parcelgps-mcp`
-    remote.ts                  → Handler HTTP: clave del cliente (Bearer / X-API-Key / ?api_key), log por tool sin clave
+    remote.ts                  → Handler HTTP: clave del cliente (Bearer / X-API-Key), log por tool sin clave
     client/
       catastrogps-api.ts       → Cliente HTTP hacia el backend Go
     tools/
@@ -68,7 +68,7 @@ mcp/
 | SDK | `@modelcontextprotocol/sdk` |
 | Transporte | stdio (npm) + Streamable HTTP remoto en `https://mcp.parcelgps.com/mcp` (Fly `parcelgps-mcp`, ams). Cada petición usa la clave del cliente; nunca una del servidor. Deploy: `flyctl deploy --remote-only` |
 | Cliente HTTP | Fetch nativo |
-| Auth | Hacia el backend: `X-API-Key`. Remoto: `Authorization: Bearer`, `X-API-Key` o `?api_key=` |
+| Auth | Hacia el backend: `X-API-Key`. Remoto: `Authorization: Bearer` o `X-API-Key`. `?api_key=` se sigue aceptando para no romper a quien ya lo usa, pero no se recomienda en ningún mensaje ni documento |
 
 ## Tools disponibles (2.4.0)
 

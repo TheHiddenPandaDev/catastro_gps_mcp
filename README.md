@@ -44,14 +44,9 @@ claude mcp add --transport http parcel-gps https://mcp.parcelgps.com/mcp --heade
 }
 ```
 
-**Claude.ai and ChatGPT custom connectors**, or any client that only takes a URL: put the key in the URL and keep
-that URL private.
-
-```
-https://mcp.parcelgps.com/mcp?api_key=pk_live_your_key_here
-```
-
-The key is also accepted in an `X-API-Key` header.
+**Any other client**: send your key in a header, `Authorization: Bearer pk_live_your_key_here` or
+`X-API-Key: pk_live_your_key_here`. If your client cannot send headers, run the npm package below: the key stays in its
+environment. Keep the key out of the URL, because URLs end up in logs and histories.
 
 ### Claude Desktop
 

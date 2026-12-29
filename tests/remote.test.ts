@@ -79,7 +79,7 @@ describe("apiKeyFromRequest", () => {
     expect(apiKeyFromRequest({ "x-api-key": ["pk_live_b", "pk_live_c"] as unknown as string }, url())).toBe("pk_live_b");
   });
 
-  it("reads the api_key query parameter for clients that only take a URL", () => {
+  it("still reads the api_key query parameter of the clients that already use it", () => {
     expect(apiKeyFromRequest({}, url("?api_key=pk_live_q"))).toBe("pk_live_q");
   });
 
@@ -161,7 +161,11 @@ describe("remote MCP over HTTP", () => {
     const res = await rpc("tools/call", { name: "get_parcel", arguments: { reference: "9872023VH5797S0001WX" } }, {});
 
     expect(res.status).toBe(401);
-    expect(JSON.parse(res.body).error.message).toContain(DEVELOPERS_URL);
+    const { message } = JSON.parse(res.body).error;
+    expect(message).toContain(DEVELOPERS_URL);
+    expect(message).toContain("Authorization: Bearer <key>");
+    expect(message).toContain("X-API-Key: <key>");
+    expect(message).not.toContain("api_key");
     expect(fetchMock).not.toHaveBeenCalled();
     expect(logs).toEqual([expect.stringMatching(/^POST \/mcp tools\/call:get_parcel 401 \d+ms$/)]);
   });
