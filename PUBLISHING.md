@@ -28,8 +28,8 @@ Se envía en https://claude.ai/directory/manage → Submit new → MCP connector
 
 | Requisito | Estado |
 |-----------|--------|
-| HTTPS, OAuth 2.0, título y permisos en cada herramienta, nombres de 64 caracteres o menos | Hecho en 2.6.0; falta desplegar |
-| Probado como conector propio en Claude, con todas las herramientas | Falta: después de desplegar, con una clave del plan Growth |
+| HTTPS, OAuth 2.0, título y permisos en cada herramienta, nombres de 64 caracteres o menos | Hecho y desplegado en 2.6.0 (29-dic) |
+| Probado como conector propio en Claude, con todas las herramientas | Falta: con una clave del plan Growth |
 | Documentación pública | https://www.parcelgps.com/en/cadastre-mcp-server |
 | Política de privacidad | https://www.parcelgps.com/en/privacy. Falta nombrar el conector y poner al día los proveedores de alojamiento |
 | Icono, nombre (100), frase (200), descripción (2.000), de 1 a 5 categorías, contacto de soporte | Falta escribirlo en el formulario |
