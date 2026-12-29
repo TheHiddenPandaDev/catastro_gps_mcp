@@ -252,6 +252,10 @@ export class CatastroGPSClient {
     return this.send("GET", `/v1/search/${topic}`, { ...place, ...params });
   }
 
+  async probeKey(): Promise<void> {
+    await this.send("GET", "/v1/locations/municipalities");
+  }
+
   async getParcelByReference(reference: string, country?: string, lang?: string): Promise<ApiResponse<ParcelData>> {
     return this.send("GET", this.parcelPath(reference), { country, lang });
   }
