@@ -119,7 +119,7 @@ reintenta. Las cuatro que admiten punto van por `/v1/search/...` y piden `countr
 | `get_parcel_companies` | `GET /v1/parcels/:ref/companies?country=FR` | FR | Growth | 1 |
 
 | `get_risks_at_address` | `GET /v1/search/risks?address=&country=` | Los 24 de `EXACT_ADDRESS_COUNTRIES` (PV y NA con ES). Solo el número exacto: si no existe, `404` gratis con `details.similarAddresses`. Son los riesgos de hoy: nunca prometer escenarios futuros ni que sirve para la taxonomía de la UE | Startup | 1 |
-| `start_batch` | `POST /v1/batch` | `BATCH_COUNTRIES`. Referencias o direcciones, 100 filas como mucho (la API acepta 1.000). Es la única que no es de solo lectura: llamarla dos veces cobra dos lotes | Startup (cinco capas, Growth) | 1 por fila y capa (`eudr` 5), +1 por dirección |
+| `start_batch` | `POST /v1/batch` | `BATCH_COUNTRIES`. Referencias o direcciones, 100 filas como mucho (la API acepta 1.000). Es la única que no es de solo lectura: llamarla dos veces cobra dos lotes | Startup (cinco capas, Growth) | Cada fila paga sus capas y la búsqueda de su dirección (contrato, `POST /batch`) |
 | `get_batch` | `GET /v1/batch/:id` (`format=csv` y `geojson` se devuelven como texto) | Los de `start_batch`. 10 filas por página, 50 como mucho; un CSV largo se corta por fila y un GeoJSON largo no se da a medias | Startup | 0 |
 
 Sin tool a propósito: mapas (`/v1/tiles`), que son para programas y no para una conversación.

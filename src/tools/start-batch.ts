@@ -34,10 +34,10 @@ export function registerStartBatch(server: McpServer, client: CatastroGPSClient)
       description:
         `Look up a list of up to ${MAX_ROWS} parcels at once, by reference or by postal address, with the layers of ` +
         "data you choose. It answers at once with a batch_id: read the results with get_batch. An address needs its " +
-        "country and its exact house number: when no parcel has it, the row brings the closest addresses. Costs 1 " +
-        "unit per row and layer (eudr, 5) and 1 more per address; rows not found and layers without data are given " +
-        "back when the batch ends. Calling it twice makes, and charges, two batches. For longer lists, up to 1,000 " +
-        `rows, use the API or an SDK. ${fromPlan("Startup")}`,
+        "country and its exact house number: when no parcel has it, the row brings the closest addresses. Each " +
+        "row spends units on its layers and on finding its address; rows not found and layers without data are " +
+        "given back when the batch ends. Calling it twice makes, and charges, two batches. For longer lists, up to " +
+        `1,000 rows, use the API or an SDK. ${fromPlan("Startup")}`,
       inputSchema: z.object({
         rows: z
           .array(z.object({

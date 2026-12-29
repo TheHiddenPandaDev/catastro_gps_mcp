@@ -110,7 +110,7 @@ describe("batch tools", () => {
       const description = await descriptionOf("start_batch");
 
       expect(description).toContain("From the Startup plan");
-      expect(description).toContain("Costs 1 unit per row and layer");
+      expect(description).toContain("rows not found and layers without data are given back");
       expect(description).toContain("up to 100 parcels");
       expect(description).toContain("Calling it twice makes, and charges, two batches");
     });
