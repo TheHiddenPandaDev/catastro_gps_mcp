@@ -113,6 +113,7 @@ describe("batch tools", () => {
       expect(description).toContain("rows not found and layers without data are given back");
       expect(description).toContain("up to 100 parcels");
       expect(description).toContain("Calling it twice makes, and charges, two batches");
+      expect(description).toContain("Denmark, Sweden and Croatia have no address search");
     });
   });
 

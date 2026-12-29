@@ -79,7 +79,7 @@ Use the same `npx -y catastro-gps-mcp` command with `CATASTROGPS_API_KEY` in the
 | Tool | What it does | Countries |
 |------|--------------|-----------|
 | `get_parcel` | Parcel by cadastral reference **or** WGS84 coordinates: reference, location, address, municipality, area, land use, outline, number of crop subparcels and a crop summary (`lang` for crop names) | All 25, Basque Country and Navarre included, Sweden by farm blocks, and Scotland by coordinates |
-| `search_address` | Postal address in free text to ranked parcels, with confidence and whether the number and municipality match | ES (with PV and NA entrances) and FR, IT, DE, AT, NL, BE, PL, CZ, DK, NO, FI, EE, LV, LT, SI, SK, BG, GR, CY, LU, IS, IE, UK, PT |
+| `search_address` | Postal address in free text to ranked parcels, with confidence and whether the number and municipality match | ES (with PV and NA entrances) and FR, IT, DE, AT, NL, BE, PL, CZ, NO, FI, EE, LV, LT, SI, SK, BG, GR, CY, LU, IS, IE, UK, PT |
 | `get_units` | Every unit (dwelling, shop, garage, storage) of a Spanish building: stair, floor, door, use, area, participation, year. Paginated, 200 per page | ES, PV, NA |
 | `resolve_reference` | Free, no quota: is this text a reference, coordinates or a place name, and of which country | All |
 | `get_parcel_subparcels` | Every crop or land-use part of the parcel: crop code, crop name in 10 languages, original label, area, land-use class, source and (optionally) outline. A source failure is `SUB_001`, not charged | ES (with Bizkaia, Álava, Navarre, Gipuzkoa), AT, DE, CZ, NL, FR, PT, SE, FI, BE, IE, SI, EE, GR |
@@ -108,8 +108,8 @@ With a lower plan these tools answer `KEY_PLAN_001` with the plan they need, and
 | `get_buildings` | Buildings on the parcel: use, height, floors, year, dwellings, floor area, and which ones are not in the register | Every country by reference | Startup | 1 |
 | `get_planning` | Planning zones the parcel touches, with the share in each one, the class of the land, the plan and its official document. Building limits where they are published as data | ES, PV, NA, FR, BE, NL, LU, IE, DK, EE, LT, AT, CY; in part DE, IT, CZ, FI and LV | Startup | 1 |
 | `get_energy_certificates` | Energy certificates of a parcel, a building or a dwelling: letters, consumption, emissions, dates | ES (12 regions), PV, NA, FR since July 2021, LV since 2013, IT (Piedmont) | Startup | 1 |
-| `get_risks_at_address` | Natural risks of the parcel at a postal address: flood, sea flooding, wildfire, ground motion, earthquake, drought, water stress, frost and heat, each with a level and a sentence. When no parcel has that exact number, the closest addresses, not charged | The 24 countries with address search: ES with PV and NA, FR, IT, DE, AT, NL, BE, PL, CZ, DK, NO, FI, EE, LV, LT, SI, SK, BG, GR, CY, LU, IS, IE, PT | Startup | 1 |
-| `start_batch` | Sends up to 100 references or postal addresses at once, with the layers you choose (19: the parcel, risks, soil, planning, sales, weather...), and gives a `batch_id` | Every country by reference; addresses in the same 24 | Startup; Growth for the layers `grid`, `crop-history`, `building-permits`, `eudr` and `companies` | Each row pays for its layers and for finding its address |
+| `get_risks_at_address` | Natural risks of the parcel at a postal address: flood, sea flooding, wildfire, ground motion, earthquake, drought, water stress, frost and heat, each with a level and a sentence. When no parcel has that exact number, the closest addresses, not charged | 23 countries with address search: ES with PV and NA, FR, IT, DE, AT, NL, BE, PL, CZ, NO, FI, EE, LV, LT, SI, SK, BG, GR, CY, LU, IS, IE, PT | Startup | 1 |
+| `start_batch` | Sends up to 100 references or postal addresses at once, with the layers you choose (19: the parcel, risks, soil, planning, sales, weather...), and gives a `batch_id` | Every country by reference; addresses in the same 23 | Startup; Growth for the layers `grid`, `crop-history`, `building-permits`, `eudr` and `companies` | Each row pays for its layers and for finding its address |
 | `get_batch` | Progress of a batch, how many parcels have each level, and the data of each row; or its CSV table or GeoJSON file | Same as `start_batch` | Startup | Free |
 | `get_past_weather` | Rain, strongest gust, temperatures and snow of a finished day or a period of up to 31 days, as the closest official stations measured them, and a model estimate apart | Every country, and Scotland by point. Measured in AT, BE, CH, CZ, DE, DK, EE, FI, FR, IS, LI, LU, LV, NL, NO, SE and Catalonia; estimated in the rest | Startup | 1 |
 | `get_crop_history` | What farmers declared on the parcel each year for EU farm aid: main crop, every other one with its area, how often each came back, and since when it is permanent grassland | AT, BE (Wallonia), FR and SE since 2015, FI since 2021, PT since 2023 | Growth | 1 for the whole history |
@@ -166,7 +166,8 @@ What each code answers today (measured against production on 1 October 2026). "P
 | `NL` | Netherlands | yes | yes | yes | |
 | `BE` | Belgium | yes | yes (slow source) | yes | |
 | `PL` | Poland | yes | yes | yes | TERYT parcel IDs |
-| `CZ` `DK` `NO` `FI` `EE` | Czechia, Denmark, Norway, Finland, Estonia | yes | yes | yes | |
+| `CZ` `NO` `FI` `EE` | Czechia, Norway, Finland, Estonia | yes | yes | yes | |
+| `DK` | Denmark | yes | yes | no | |
 | `LT` `SI` `SK` `BG` | Lithuania, Slovenia, Slovakia, Bulgaria | yes | yes | yes | |
 | `LU` `IS` | Luxembourg, Iceland | yes | yes | yes | |
 | `CY` | Cyprus | yes | yes | yes, low confidence | Few house numbers mapped |

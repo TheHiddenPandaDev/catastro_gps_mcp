@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  ADDRESS_COUNTRIES,
   AGRICULTURE_COUNTRIES,
   AREA_COUNTRIES,
   BATCH_COUNTRIES,
@@ -49,11 +50,19 @@ describe("country lists", () => {
     ["building permits", PERMIT_COUNTRIES, 1],
     ["crop fields", FIELD_COUNTRIES, 19],
     ["batches", BATCH_COUNTRIES, 28],
-    ["exact addresses", EXACT_ADDRESS_COUNTRIES, 24],
+    ["exact addresses", EXACT_ADDRESS_COUNTRIES, 23],
   ] as const)("limit %s to countries with references, once each", (_topic, countries, total) => {
     expect(REFERENCE_COUNTRIES).toEqual(expect.arrayContaining([...countries]));
     expect(new Set(countries).size).toBe(total);
     expect(countries).toHaveLength(total);
+  });
+
+  it("search addresses only where the API finds them", () => {
+    expect([...ADDRESS_COUNTRIES].sort()).toEqual([
+      "AT", "BE", "BG", "CY", "CZ", "DE", "EE", "ES", "FI", "FR", "GR", "IE", "IS", "IT", "LT", "LU", "LV", "NL",
+      "NO", "PL", "PT", "SI", "SK", "UK",
+    ]);
+    expect([...EXACT_ADDRESS_COUNTRIES, "UK"].sort()).toEqual([...ADDRESS_COUNTRIES].sort());
   });
 
   it("name every code in the tool description text", () => {

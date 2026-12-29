@@ -80,7 +80,7 @@ Desde 2.0.0 todo va contra la API v1 en inglés (`/v1/...`); las rutas `/api/...
 | Tool | Endpoint backend | Países |
 |------|------------------|--------|
 | `get_parcel` | `GET /v1/parcels/:ref` · `GET /v1/search/coordinates` | Todos los de `wiredCountries`; UK solo coordenadas |
-| `search_address` | `GET /v1/search/address/candidates?q=&country=&limit=` | ES (con PV/NA) y los países del enum de la OpenAPI; SE/HR → `CNV_COVERAGE` |
+| `search_address` | `GET /v1/search/address/candidates?q=&country=&limit=` | ES (con PV/NA) y los países del enum de la OpenAPI; DK/SE/HR → `CNV_COVERAGE` |
 | `get_units` | `GET /v1/parcels/:ref/units?country=&cursor=` | ES, PV, NA. Cobra una unidad por unidad servida |
 | `resolve_reference` | `GET /v1/resolve?q=&hint=` | Todos; sin auth, no gasta cuota |
 | `get_boundaries` | `GET /v1/parcels/:ref/polygon` | Todos menos UK |
@@ -118,7 +118,7 @@ reintenta. Las cuatro que admiten punto van por `/v1/search/...` y piden `countr
 | `search_area` | `GET /v1/search/area` (con `geometry=none`) | Los de `AREA_COUNTRIES` | Growth | 1 por parcela |
 | `get_parcel_companies` | `GET /v1/parcels/:ref/companies?country=FR` | FR | Growth | 1 |
 
-| `get_risks_at_address` | `GET /v1/search/risks?address=&country=` | Los 24 de `EXACT_ADDRESS_COUNTRIES` (PV y NA con ES). Solo el número exacto: si no existe, `404` gratis con `details.similarAddresses`. Son los riesgos de hoy: nunca prometer escenarios futuros ni que sirve para la taxonomía de la UE | Startup | 1 |
+| `get_risks_at_address` | `GET /v1/search/risks?address=&country=` | Los 23 de `EXACT_ADDRESS_COUNTRIES` (PV y NA con ES). Solo el número exacto: si no existe, `404` gratis con `details.similarAddresses`. Son los riesgos de hoy: nunca prometer escenarios futuros ni que sirve para la taxonomía de la UE | Startup | 1 |
 | `start_batch` | `POST /v1/batch` | `BATCH_COUNTRIES`. Referencias o direcciones, 100 filas como mucho (la API acepta 1.000). Es la única que no es de solo lectura: llamarla dos veces cobra dos lotes | Startup (cinco capas, Growth) | Cada fila paga sus capas y la búsqueda de su dirección (contrato, `POST /batch`) |
 | `get_batch` | `GET /v1/batch/:id` (`format=csv` y `geojson` se devuelven como texto) | Los de `start_batch`. 10 filas por página, 50 como mucho; un CSV largo se corta por fila y un GeoJSON largo no se da a medias | Startup | 0 |
 

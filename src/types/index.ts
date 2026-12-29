@@ -61,15 +61,14 @@ export const SITE_ANALYSIS_COUNTRIES = [
 export type SiteAnalysisCountryCode = (typeof SITE_ANALYSIS_COUNTRIES)[number];
 
 export const ADDRESS_COUNTRIES = [
-  "ES", "FR", "IT", "DE", "AT", "NL", "BE", "PL", "CH", "CZ",
-  "DK", "NO", "FI", "EE", "LV", "LT", "SI", "SK", "BG", "GR",
-  "CY", "LU", "LI", "IS", "IE", "UK", "PT",
+  "ES", "FR", "IT", "DE", "AT", "NL", "BE", "PL", "CZ", "NO", "FI", "EE",
+  "LV", "LT", "SI", "SK", "BG", "GR", "CY", "LU", "IS", "IE", "UK", "PT",
 ] as const;
 export type AddressCountryCode = (typeof ADDRESS_COUNTRIES)[number];
 
 export const EXACT_ADDRESS_COUNTRIES = [
-  "ES", "FR", "IT", "DE", "AT", "NL", "BE", "PL", "CZ", "DK", "NO", "FI",
-  "EE", "LV", "LT", "SI", "SK", "BG", "GR", "CY", "LU", "IS", "IE", "PT",
+  "ES", "FR", "IT", "DE", "AT", "NL", "BE", "PL", "CZ", "NO", "FI", "EE",
+  "LV", "LT", "SI", "SK", "BG", "GR", "CY", "LU", "IS", "IE", "PT",
 ] as const;
 
 export const BATCH_COUNTRIES = [

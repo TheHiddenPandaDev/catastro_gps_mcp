@@ -248,12 +248,15 @@ describe("MCP tools", () => {
       expect(lastRequest(fetchMock).url.searchParams.get("country")).toBe("NL");
     });
 
-    it("rejects Sweden and Croatia at the schema", async () => {
-      fetchMock.mockResolvedValueOnce(jsonResponse({
-        success: false, code: "CNV_COVERAGE", message: "No address search", details: { supportedCountries: ["ES", "FR"] },
-      }, 422));
+    it.each([
+      ["Sweden", "SE", "Storgatan 1, Umea"],
+      ["Croatia", "HR", "Ilica 1, Zagreb"],
+      ["Denmark", "DK", "Vestergade 1, Aarhus"],
+      ["Switzerland", "CH", "Bahnhofstrasse 1, Zurich"],
+      ["Liechtenstein", "LI", "Landstrasse 1, Vaduz"],
+    ])("rejects %s at the schema", async (_name, country, address) => {
+      const result = await client.callTool({ name: "search_address", arguments: { address, country } });
 
-      const result = await client.callTool({ name: "search_address", arguments: { address: "Storgatan 1, Umea", country: "SE" } });
       expect(result.isError).toBe(true);
       expect(fetchMock).not.toHaveBeenCalled();
     });
