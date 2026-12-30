@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { CatastroGPSClient, CatastroGPSApiError, readQuota } from "../src/client/catastrogps-api.js";
+import { quotaSummary } from "../src/tools/shared.js";
 import { USER_AGENT } from "../src/version.js";
 import { TEST_CONFIG, installFetchMock, jsonResponse, lastRequest } from "./helpers.js";
 
@@ -345,6 +346,19 @@ describe("CatastroGPSClient", () => {
     const response = await client.getUnits("0745901TG4304N");
     expect(response.quota?.overage).toEqual({ enabled: true, balanceEur: 4.995, unitPriceEur: 0.004, unitsLeft: 1248 });
     expect(response.quota?.fincaCap).toEqual({ cap: 50, used: 12 });
+  });
+
+  it("reads the free tries of the paid tools and shows them to the assistant", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: true, data: {} }), {
+        status: 200,
+        headers: { "X-Trials-Limit": "10", "X-Trials-Used": "4" },
+      }),
+    );
+
+    const response = await client.getUnits("0745901TG4304N");
+    expect(response.quota).toEqual({ freeTries: { limit: 10, used: 4 } });
+    expect(quotaSummary(response.quota)).toEqual({ free_tries_used: 4, free_tries_limit: 10 });
   });
 
   it("does not attach a quota when the response carries no quota headers", async () => {

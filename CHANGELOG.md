@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.7.0 (2026-12-30)
+
+- **10 free tries of the paid tools.** A Free account can call buildings, planning, risks, energy certificates, past weather, crop history,
+  building permits, companies, electricity grid, EUDR plots and the searches by filters, area and crop. Ten tries in total, they cost no
+  units, and the tool descriptions say so. Prices and batches still need a paid plan.
+- The `quota` object carries `free_tries_used` and `free_tries_limit`. After the tenth try the answer is `KEY_TRIAL_001`, with the plan that
+  includes the tool.
+
 ## 2.6.1 (2026-12-29)
 
 - Denmark has address search again: `search_address`, `start_batch` and `get_risks_at_address`, now in 24 countries.

@@ -125,6 +125,10 @@ export interface Quota {
     cap: number;
     used?: number;
   };
+  freeTries?: {
+    limit: number;
+    used?: number;
+  };
 }
 
 export interface AvailableFields {

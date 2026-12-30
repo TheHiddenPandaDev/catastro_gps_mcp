@@ -38,6 +38,8 @@ const FRIENDLY_MESSAGES: Record<string, string> = {
 const EXPLAINED_BY_THE_API = new Set(["KEY_LAYER_001", "BAT_015", "BAT_016"]);
 
 const PLAN_REFUSED = "KEY_PLAN_001";
+const TRIES_SPENT = "KEY_TRIAL_001";
+const FREE_TRIES = 10;
 const PLAN_REFUSED_ADVICE = "Nothing was charged. Do not call it again with this key: it would get the same answer.";
 
 const BALANCE_EMPTY_MESSAGE =
@@ -86,6 +88,8 @@ export function quotaSummary(quota: Quota | undefined): Record<string, unknown> 
     per_minute_remaining: quota.perMinute?.remaining,
     finca_cap: quota.fincaCap?.cap,
     finca_cap_used: quota.fincaCap?.used,
+    free_tries_used: quota.freeTries?.used,
+    free_tries_limit: quota.freeTries?.limit,
   });
   return Object.keys(summary).length > 0 ? summary : undefined;
 }
@@ -108,7 +112,7 @@ export function errorResult(code: string, message: string, details?: unknown): T
 export function handleToolError(error: unknown): ToolError {
   if (error instanceof CatastroGPSApiError) {
     log(`API error: ${error.code} (${error.status})`);
-    if (error.code === PLAN_REFUSED) {
+    if (error.code === PLAN_REFUSED || error.code === TRIES_SPENT) {
       return errorResult(error.code, `${error.message}\n${PLAN_REFUSED_ADVICE}`);
     }
     const friendly = friendlyMessageForError(error);
@@ -145,6 +149,10 @@ export function sendingTool(title: string): TitledTool {
 
 export function fromPlan(plan: "Developer" | "Startup" | "Growth"): string {
   return `From the ${plan} plan: with a lower plan it answers KEY_PLAN_001 and nothing is charged.`;
+}
+
+export function triableFrom(plan: "Startup" | "Growth"): string {
+  return `From the ${plan} plan. A Free account can call it too: it has ${FREE_TRIES} free tries of the paid tools in total.`;
 }
 
 export function firstOf<T>(items: readonly T[] | null | undefined, max: number): { shown: T[]; leftOut?: number } {

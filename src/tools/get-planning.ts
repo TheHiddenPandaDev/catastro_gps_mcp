@@ -3,7 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { PLANNING_COUNTRIES, type PlanningZone } from "../types/index.js";
 import { placeFrom, placeShape } from "./place.js";
-import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
+import { compact, credits, firstOf, handleToolError, jsonResult, readOnlyTool, triableFrom } from "./shared.js";
 
 const MAX_ZONES = 10;
 
@@ -49,7 +49,7 @@ export function registerGetPlanning(server: McpServer, client: CatastroGPSClient
         "different levels overlap, so shares can add up to more than 100. Only the municipality can certify it. " +
         "Countries: ES, PV, NA, FR, BE, NL, LU, IE, DK, EE, LT, AT, CY; and in part DE (ten states), IT (Lombardy, " +
         "Veneto, Bolzano, Turin), CZ (Prague), FI (Helsinki, Tampere) and LV (Riga). " +
-        `${fromPlan("Startup")} Costs 1 unit, 0 when there is no zone.`,
+        `${triableFrom("Startup")} Costs 1 unit, 0 when there is no zone.`,
       inputSchema: z.object(placeShape(PLANNING_COUNTRIES, "omit it to auto-detect.")).strict(),
     },
     async (input) => {

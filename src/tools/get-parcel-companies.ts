@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
-import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
+import { compact, credits, firstOf, handleToolError, jsonResult, readOnlyTool, triableFrom } from "./shared.js";
 
 const MAX_COMPANIES = 20;
 
@@ -15,7 +15,7 @@ export function registerGetParcelCompanies(server: McpServer, client: CatastroGP
         "and what right it is (owner, tenant, manager). France only. The official register comes out once a year " +
         "(data_date says which one) and never names people or one-person companies: an empty list means that no " +
         "company holds the parcel, not that it has no owner. " +
-        `${fromPlan("Growth")} Costs 1 unit, 0 when there is none.`,
+        `${triableFrom("Growth")} Costs 1 unit, 0 when there is none.`,
       inputSchema: z.object({
         reference: z.string().min(1).describe("French cadastral reference, 14 characters (e.g. 33529000CO0025)"),
       }).strict(),

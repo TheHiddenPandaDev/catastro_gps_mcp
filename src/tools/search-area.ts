@@ -7,11 +7,11 @@ import {
   compact,
   credits,
   errorResult,
-  fromPlan,
   handleToolError,
   jsonResult,
   notListed,
   readOnlyTool,
+  triableFrom,
 } from "./shared.js";
 
 const DEFAULT_LIMIT = 20;
@@ -46,7 +46,7 @@ export function registerSearchArea(server: McpServer, client: CatastroGPSClient)
         "the first ones and parcels_left_out says how many are missing. Countries: ES (with NA and PV), FR, IT, " +
         "PT, IE, AT, HR, LV and DE (North Rhine-Westphalia and Brandenburg). For the parcel at one point use " +
         "get_parcel, and for the ones around a parcel get_neighbors. " +
-        `${fromPlan("Growth")} Costs 1 unit per parcel listed, 0 when there is none.`,
+        `${triableFrom("Growth")} Costs 1 unit per parcel listed, 0 when there is none.`,
       inputSchema: z.object({
         country: z.enum(AREA_COUNTRIES).describe("Country code of the area"),
         latitude: latitudeInput().optional().describe("Latitude of the centre of a circle, WGS84"),

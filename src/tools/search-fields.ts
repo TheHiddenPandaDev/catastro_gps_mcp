@@ -8,11 +8,11 @@ import {
   credits,
   errorResult,
   firstOf,
-  fromPlan,
   handleToolError,
   jsonResult,
   notListed,
   readOnlyTool,
+  triableFrom,
 } from "./shared.js";
 
 const DEFAULT_LIMIT = 10;
@@ -48,7 +48,7 @@ export function registerSearchFields(server: McpServer, client: CatastroGPSClien
         "ones and fields_left_out says how many are missing. A field is not a cadastral parcel, and land without " +
         "an aid application is missing. Countries: AT, BE, BG, CZ (land use, not crop), DE (North " +
         "Rhine-Westphalia, Lower Saxony, Bremen, Hamburg, Brandenburg, Berlin), DK, ES (with NA and PV), FI, FR, " +
-        `IE, LV, NL, PL, PT, SE, SI and SK. ${fromPlan("Growth")} Costs 1 unit per field listed, 1 with limit=0, ` +
+        `IE, LV, NL, PL, PT, SE, SI and SK. ${triableFrom("Growth")} Costs 1 unit per field listed, 1 with limit=0, ` +
         "0 when nothing matches.",
       inputSchema: z.object({
         country: z.enum(FIELD_COUNTRIES).describe("Country code of the place"),

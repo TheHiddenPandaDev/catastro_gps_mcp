@@ -110,7 +110,9 @@ Use the same `npx -y catastro-gps-mcp` command with `CATASTROGPS_API_KEY` in the
 
 ### From the Developer, the Startup or the Growth plan
 
-With a lower plan these tools answer `KEY_PLAN_001` with the plan they need, and nothing is charged.
+**A Free account has 10 free tries of the Startup and Growth tools**, in total and without spending its monthly calls. Not included: the tools
+with prices (Developer plan) and the batches. The `quota` of each answer says how many are used; after the tenth, `KEY_TRIAL_001`. In any
+other case a lower plan answers `KEY_PLAN_001` with the plan it needs, and nothing is charged.
 
 | Tool | What it does | Countries | Plan | Units |
 |------|--------------|-----------|------|-------|

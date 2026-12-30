@@ -13,10 +13,10 @@ import {
   credits,
   errorResult,
   firstOf,
-  fromPlan,
   handleToolError,
   jsonResult,
   readOnlyTool,
+  triableFrom,
 } from "./shared.js";
 
 const FIRST_CAMPAIGN = 2015;
@@ -78,7 +78,7 @@ export function registerGetCropHistory(server: McpServer, client: CatastroGPSCli
         "grassland. For crop insurance, a land purchase or checking the rotation. AT, BE (only Wallonia), FR " +
         "(overseas included) and SE since 2015, FI since 2021, PT since 2023; no other country. notDeclared means " +
         "that nobody asked for aid that year, not that nothing was grown; notResponding means that the register did " +
-        `not answer for that year. Not an official certificate, and it never names anyone. ${fromPlan("Growth")} ` +
+        `not answer for that year. Not an official certificate, and it never names anyone. ${triableFrom("Growth")} ` +
         "Costs 1 unit for the whole history, 0 when nothing was declared.",
       inputSchema: z.object({
         reference: z.string().min(1).describe("Official cadastral reference. In SE, a farm block (SEJB…)"),

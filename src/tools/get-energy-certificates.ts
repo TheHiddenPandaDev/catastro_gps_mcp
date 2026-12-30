@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { ENERGY_COUNTRIES, type EnergyCertificate, type EnergyRatings } from "../types/index.js";
-import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
+import { compact, credits, firstOf, handleToolError, jsonResult, readOnlyTool, triableFrom } from "./shared.js";
 
 const MAX_CERTIFICATES = 10;
 
@@ -47,7 +47,7 @@ export function registerGetEnergyCertificates(server: McpServer, client: Catastr
         "certificates_left_out counts the rest; the summary covers all of them. Spain (12 regions, the Basque " +
         "Country and Navarre), France since July 2021, Latvia since 2013 and Italy (Piedmont). In Spain, 14 " +
         "characters give the whole parcel and 20 one dwelling. No certificate here does not mean that none exists. " +
-        `${fromPlan("Startup")} Costs 1 unit, 0 when there is none.`,
+        `${triableFrom("Startup")} Costs 1 unit, 0 when there is none.`,
       inputSchema: z.object({
         reference: z.string().min(1).describe("Official cadastral reference (in Spain, 14 or 20 characters)"),
         country: z.enum(ENERGY_COUNTRIES).optional().describe("Optional country code. Omit to auto-detect."),

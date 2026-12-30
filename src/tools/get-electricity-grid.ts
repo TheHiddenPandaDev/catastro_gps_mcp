@@ -8,7 +8,7 @@ import {
   type GridLine,
   type GridSubstation,
 } from "../types/index.js";
-import { compact, credits, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
+import { compact, credits, handleToolError, jsonResult, readOnlyTool, triableFrom } from "./shared.js";
 
 const MAX_RADIUS_M = 50000;
 const MAX_RESULTS = 10;
@@ -66,7 +66,7 @@ export function registerGetElectricityGrid(server: McpServer, client: CatastroGP
         "substation with free capacity to feed power in (generation) and to draw it (demand). Substations and " +
         "lines in 25 European countries and on the farm blocks of Sweden, by reference; free capacity only in Spain " +
         "(distribution grid, updated every month) and Denmark. Distances are straight lines. The capacity is " +
-        `indicative: only the access permit of the network operator confirms it. ${fromPlan("Growth")} ` +
+        `indicative: only the access permit of the network operator confirms it. ${triableFrom("Growth")} ` +
         "Costs 1 unit.",
       inputSchema: z.object({
         reference: z.string().min(1).describe("Official cadastral reference"),

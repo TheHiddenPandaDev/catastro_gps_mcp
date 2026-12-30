@@ -124,6 +124,12 @@ function readFincaCap(headers: Headers): Quota["fincaCap"] {
   return { cap, used: numberHeader(headers, "X-Quota-Finca-Cap-Used") };
 }
 
+function readFreeTries(headers: Headers): Quota["freeTries"] {
+  const limit = numberHeader(headers, "X-Trials-Limit");
+  if (limit === undefined) return undefined;
+  return { limit, used: numberHeader(headers, "X-Trials-Used") };
+}
+
 export function readQuota(headers: Headers): Quota | undefined {
   const quota: Quota = {};
   const plan = headers.get("X-Quota-Tier");
@@ -140,6 +146,8 @@ export function readQuota(headers: Headers): Quota | undefined {
   if (perMinute) quota.perMinute = perMinute;
   const fincaCap = readFincaCap(headers);
   if (fincaCap) quota.fincaCap = fincaCap;
+  const freeTries = readFreeTries(headers);
+  if (freeTries) quota.freeTries = freeTries;
   return Object.keys(quota).length > 0 ? quota : undefined;
 }
 

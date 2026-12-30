@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { REFERENCE_COUNTRIES, type Building, type ParcelBuildings } from "../types/index.js";
-import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
+import { compact, credits, firstOf, handleToolError, jsonResult, readOnlyTool, triableFrom } from "./shared.js";
 
 const MAX_BUILDINGS = 20;
 const OPEN_MAP = "community";
@@ -48,7 +48,7 @@ export function registerGetBuildings(server: McpServer, client: CatastroGPSClien
         "from_open_maps names the values that come from maps made by their users: neither is official. The " +
         `${MAX_BUILDINGS} buildings that take up most ground are listed and buildings_left_out counts the rest; the ` +
         "summary covers all of them. Works by reference in 25 European countries and on the farm blocks of Sweden. " +
-        `${fromPlan("Startup")} Costs 1 unit, 0 when there is no building.`,
+        `${triableFrom("Startup")} Costs 1 unit, 0 when there is no building.`,
       inputSchema: z.object({
         reference: z.string().min(1).describe("Official cadastral reference"),
         country: z.enum(REFERENCE_COUNTRIES).optional().describe("Optional country code. Omit to auto-detect."),

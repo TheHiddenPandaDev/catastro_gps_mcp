@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
 import { EXACT_ADDRESS_COUNTRIES } from "../types/index.js";
-import { compact, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
+import { compact, handleToolError, jsonResult, readOnlyTool, triableFrom } from "./shared.js";
 
 const MIN_ADDRESS_LENGTH = 3;
 const MAX_ADDRESS_LENGTH = 200;
@@ -19,7 +19,7 @@ export function registerGetRisksAtAddress(server: McpServer, client: CatastroGPS
         "for the future. Works in 24 countries (Spain with the Basque Country and Navarre; not Bavaria, nor Lisbon, " +
         "Porto or Coimbra). Only the exact house number counts: when no parcel has it the answer is NOT_FOUND with " +
         "the closest addresses in similarAddresses; call again with the right one, and ask the user if you are not " +
-        `sure which it is. ${fromPlan("Startup")} Costs 1 unit, 0 when nothing is found.`,
+        `sure which it is. ${triableFrom("Startup")} Costs 1 unit, 0 when nothing is found.`,
       inputSchema: z.object({
         address: z
           .string()

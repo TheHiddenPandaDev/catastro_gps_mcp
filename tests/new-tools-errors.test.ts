@@ -143,7 +143,7 @@ describe("errors of the tools of the paid plans", () => {
       const description = tools.find(({ name }) => name === tool.name)?.description ?? "";
 
       expect(description).toContain(`From the ${tool.plan} plan`);
-      expect(description).toContain("KEY_PLAN_001");
+      expect(description).toContain(tool.plan === "Developer" ? "KEY_PLAN_001" : "10 free tries");
       expect(description).toMatch(/Costs \d+ units?/);
     });
   });

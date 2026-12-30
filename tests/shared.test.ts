@@ -6,6 +6,7 @@ import {
   credits,
   firstOf,
   fromPlan,
+  triableFrom,
   handleToolError,
   jsonResult,
   notListed,
@@ -130,6 +131,23 @@ describe("fromPlan", () => {
   it("names the plan and the refusal", () => {
     expect(fromPlan("Developer")).toContain("From the Developer plan");
     expect(fromPlan("Startup")).toContain("KEY_PLAN_001");
+  });
+});
+
+describe("triableFrom", () => {
+  it("tells the assistant that a Free account can call the tool", () => {
+    expect(triableFrom("Growth")).toBe(
+      "From the Growth plan. A Free account can call it too: it has 10 free tries of the paid tools in total.",
+    );
+  });
+
+  it("asks to stop once the tries are spent", () => {
+    const sentence = "Your 10 free tries of the paid functions are used up. Weather: from the Startup plan.";
+    const result = handleToolError(new CatastroGPSApiError("KEY_TRIAL_001", sentence, 403));
+    expect(result.content[0].text).toBe(
+      `KEY_TRIAL_001: ${sentence}\n` +
+        "Nothing was charged. Do not call it again with this key: it would get the same answer.",
+    );
   });
 });
 

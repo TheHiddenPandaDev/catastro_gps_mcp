@@ -11,7 +11,7 @@ import {
 } from "../types/index.js";
 import { periodFrom, periodShape } from "./period.js";
 import { placeFrom, placeShape } from "./place.js";
-import { compact, credits, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
+import { compact, credits, handleToolError, jsonResult, readOnlyTool, triableFrom } from "./shared.js";
 
 const MEASURED_NAMES: Record<MeasuredWeather, string> = {
   rainMm: "rain_mm",
@@ -108,7 +108,7 @@ export function registerGetPastWeather(server: McpServer, client: CatastroGPSCli
         "the country). estimated is a model of a grid of about 50 km, in every country: never a measurement, and " +
         "its wind is an hourly mean, not a gust. For a period, both blocks give the highest value (the lowest for " +
         "min_temperature_c, the total for rain_mm) and days gives each day. It is not an official certificate and " +
-        `not a forecast. ${fromPlan("Startup")} Costs 1 unit whatever the days, 0 when there is nothing.`,
+        `not a forecast. ${triableFrom("Startup")} Costs 1 unit whatever the days, 0 when there is nothing.`,
       inputSchema: z.object({
         ...placeShape(SUPPORTED_COUNTRIES, "omit it to auto-detect. UK (Scotland) works only with a point."),
         ...periodShape(),

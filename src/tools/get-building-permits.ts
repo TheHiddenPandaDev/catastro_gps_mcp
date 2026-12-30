@@ -9,7 +9,7 @@ import {
   type PermitTally,
 } from "../types/index.js";
 import { placeFrom, placeShape } from "./place.js";
-import { compact, credits, firstOf, fromPlan, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
+import { compact, credits, firstOf, handleToolError, jsonResult, readOnlyTool, triableFrom } from "./shared.js";
 
 const MIN_RADIUS_M = 50;
 const MAX_RADIUS_M = 5000;
@@ -61,7 +61,7 @@ export function registerGetBuildingPermits(server: McpServer, client: CatastroGP
         "applied, with its SIREN. Never a private person. For finding building sites, valuing a property or seeing " +
         "what will be built next to a plot. Refused and pending applications and small works are not published. Town " +
         "halls report late, so authorised does not mean that nothing was built. A permit whose position is " +
-        `approximate sits in the centre of its cadastral section. Only France. ${fromPlan("Growth")} Costs 1 unit ` +
+        `approximate sits in the centre of its cadastral section. Only France. ${triableFrom("Growth")} Costs 1 unit ` +
         `for up to ${PERMITS_A_PAGE} permits, 0 when there are none.`,
       inputSchema: z.object({
         ...placeShape(PERMIT_COUNTRIES, "omit it to auto-detect."),
