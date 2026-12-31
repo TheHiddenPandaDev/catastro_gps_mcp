@@ -29,6 +29,7 @@ describe("MCP tools", () => {
       "get_buildings",
       "get_crop_catalog",
       "get_crop_history",
+      "get_declared_crops",
       "get_electricity_grid",
       "get_energy_certificates",
       "get_eudr_plot",
@@ -688,7 +689,7 @@ describe("MCP tools", () => {
     const { tools } = await client.listTools();
     const strict = tools.filter(({ description }) => description?.includes("From the "));
 
-    expect(strict).toHaveLength(17);
+    expect(strict).toHaveLength(18);
     for (const { name } of strict) {
       const result = await client.callTool({ name, arguments: { made_up: 1 } });
       expect(result.isError).toBe(true);

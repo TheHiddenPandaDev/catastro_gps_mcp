@@ -78,7 +78,8 @@ export const BATCH_COUNTRIES = [
 
 export const BATCH_LAYERS = [
   "parcel", "risks", "water", "soil", "protections", "services", "planning", "land-value", "sales", "buildings",
-  "energy", "weather", "notices", "changes", "grid", "crop-history", "building-permits", "eudr", "companies",
+  "energy", "weather", "notices", "changes", "grid", "crop-history", "declared-crops",
+  "building-permits", "eudr", "companies",
 ] as const;
 
 export const UNITS_COUNTRIES = ["ES", "PV", "NA"] as const;
@@ -835,6 +836,28 @@ export interface CropHistoryQuery {
   country?: string;
   from?: number;
   to?: number;
+  lang?: CropLanguage;
+}
+
+export interface ParcelCrop extends DeclaredCrop {
+  year: number;
+  irrigated?: boolean;
+  organic?: boolean;
+  sigpac?: string[];
+}
+
+export interface ParcelCrops extends LicensedAnswer {
+  reference: string;
+  country: string;
+  surface: number;
+  status: "declared" | "notDeclared";
+  declaredShare: number;
+  mainCrop?: CropName;
+  crops: ParcelCrop[];
+}
+
+export interface ParcelCropsQuery {
+  country?: string;
   lang?: CropLanguage;
 }
 

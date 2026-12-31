@@ -29,6 +29,8 @@ const TOOLS: NewTool[] = [
     plan: "Growth" },
   { name: "get_crop_history", args: PARCEL, badInput: "CRH_002", notCovered: "CRH_003", sourceDown: "CRH_500",
     plan: "Growth" },
+  { name: "get_declared_crops", args: PARCEL, badInput: "FLD_001", notCovered: "FLD_003", sourceDown: "FLD_500",
+    plan: "Growth" },
   { name: "get_electricity_grid", args: PARCEL, badInput: "GRD_001", notCovered: "GRD_003", sourceDown: "GRD_500",
     plan: "Growth" },
   { name: "get_eudr_plot", args: PARCEL, badInput: "EUD_002", notCovered: "EUD_003", sourceDown: "EUD_500",

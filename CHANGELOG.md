@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.0 (2026-12-31)
+
+- New `get_declared_crops`, from the Growth plan: what is grown on one parcel, as farmers declared it in the last published year, with the
+  hectares inside the parcel, its share, the official code and name, irrigation and SIGPAC enclosures in Spain, and organic farming where it
+  is published. 17 countries. 1 unit, 0 when nothing was declared. A Free account can try it.
+- `start_batch` accepts the layer `declared-crops`.
+- `search_fields` gives the crops of Czechia, and no longer only its land use.
+
 ## 2.7.0 (2026-12-30)
 
 - **10 free tries of the paid tools.** A Free account can call buildings, planning, risks, energy certificates, past weather, crop history,

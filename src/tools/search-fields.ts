@@ -46,7 +46,7 @@ export function registerSearchFields(server: McpServer, client: CatastroGPSClien
         "Fields where farmers declared a crop, around a point or inside a rectangle: for example, vineyards of more " +
         "than 2 hectares within 20 km. crops and total add up every field that matches; fields lists the first " +
         "ones and fields_left_out says how many are missing. A field is not a cadastral parcel, and land without " +
-        "an aid application is missing. Countries: AT, BE, BG, CZ (land use, not crop), DE (North " +
+        "an aid application is missing. Countries: AT, BE, BG, CZ, DE (North " +
         "Rhine-Westphalia, Lower Saxony, Bremen, Hamburg, Brandenburg, Berlin), DK, ES (with NA and PV), FI, FR, " +
         `IE, LV, NL, PL, PT, SE, SI and SK. ${triableFrom("Growth")} Costs 1 unit per field listed, 1 with limit=0, ` +
         "0 when nothing matches.",

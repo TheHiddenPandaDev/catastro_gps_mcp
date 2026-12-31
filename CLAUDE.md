@@ -50,7 +50,7 @@ mcp/
       get-neighbors.ts         → Tool: parcelas colindantes
       list-provinces.ts / list-municipalities.ts / list-streets.ts → Tools: callejero del Catastro común
       get-land-value.ts / get-nearby-sales.ts → Tools del plan Developer: valor oficial del suelo, ventas (solo totales)
-      get-buildings.ts / get-planning.ts / get-energy-certificates.ts / get-past-weather.ts / get-crop-history.ts /
+      get-buildings.ts / get-planning.ts / get-energy-certificates.ts / get-past-weather.ts / get-crop-history.ts / get-declared-crops.ts /
         get-electricity-grid.ts /
         get-eudr-plot.ts / get-parcel-companies.ts / get-building-permits.ts → Tools de Growth sobre una parcela
       get-risks-at-address.ts  → Tool del plan Startup: riesgos naturales de la parcela de una dirección
@@ -82,7 +82,7 @@ mcp/
 | Cliente HTTP | Fetch nativo |
 | Auth | Hacia el backend: `X-API-Key`. Remoto: OAuth 2.1 (página propia donde se pega la clave) o la clave en `Authorization: Bearer` o `X-API-Key`. `?api_key=` se sigue aceptando para no romper a quien ya lo usa, pero no se recomienda en ningún mensaje ni documento |
 
-## Tools disponibles (2.7.0)
+## Tools disponibles (2.8.0)
 
 Desde 2.0.0 todo va contra la API v1 en inglés (`/v1/...`); las rutas `/api/...` siguen vivas para la web/app pero están deprecadas para clientes de API.
 
@@ -119,6 +119,7 @@ reintenta. Las cuatro que admiten punto van por `/v1/search/...` y piden `countr
 | `get_energy_certificates` | `GET /v1/parcels/:ref/energy` | ES, PV, NA, FR, LV, IT (Piamonte). Máximo 10 certificados | Startup | 1 |
 | `get_past_weather` | `GET /v1/parcels/:ref/weather` · `/v1/search/weather` | Todos; UK solo por punto. `measured` (estación oficial) y `estimated` (modelo) siempre separados | Startup | 1 |
 | `get_crop_history` | `GET /v1/parcels/:ref/crop-history` | AT, BE (Valonia), FI, FR, PT, SE. `from_year`/`to_year` van como `from`/`to`; 5 cultivos por año como mucho | Growth | 1 |
+| `get_declared_crops` | `GET /v1/parcels/:ref/declared-crops` | 17 países, los de `search_fields`; último año publicado; 15 cultivos como mucho | Growth | 1 |
 | `get_building_permits` | `GET /v1/parcels/:ref/building-permits` · `/v1/search/building-permits` | FR. Solo empresas y organismos, nunca particulares; 20 permisos como mucho por llamada | Growth | 1 |
 | `get_electricity_grid` | `GET /v1/parcels/:ref/grid` | Todos menos UK; capacidad libre en ES y DK | Growth | 1 |
 | `get_eudr_plot` | `GET /v1/parcels/:ref/eudr` | Todos menos UK; `country` obligatorio porque se escribe en el fichero. El fichero va si tiene 100 puntos o menos, o con `full_geolocation` | Growth | 5 |

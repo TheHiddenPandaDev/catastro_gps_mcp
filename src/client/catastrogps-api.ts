@@ -42,6 +42,8 @@ import type {
   Sales,
   SalesQuery,
   ParcelCompanies,
+  ParcelCrops,
+  ParcelCropsQuery,
   ParcelFilters,
   ParcelSearchPage,
   ParcelSearchPageQuery,
@@ -366,6 +368,10 @@ export class CatastroGPSClient {
 
   async getCropHistory(reference: string, query: CropHistoryQuery = {}): Promise<ApiResponse<CropHistory>> {
     return this.send("GET", this.parcelPath(reference, "/crop-history"), { ...query });
+  }
+
+  async getDeclaredCrops(reference: string, query: ParcelCropsQuery = {}): Promise<ApiResponse<ParcelCrops>> {
+    return this.send("GET", this.parcelPath(reference, "/declared-crops"), { ...query });
   }
 
   async getBuildingPermits(place: Place, query: BuildingPermitsQuery = {}): Promise<ApiResponse<BuildingPermits>> {

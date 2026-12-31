@@ -13,6 +13,7 @@ import {
   PARCEL_COMPANIES,
   PLANNING,
   CROP_HISTORY,
+  PARCEL_CROPS,
   WEATHER_DAY,
 } from "./fixtures.js";
 import { connectClient, installFetchMock, jsonResponse, lastRequest, toolJson, toolText } from "./helpers.js";
@@ -284,6 +285,46 @@ describe("tools about one parcel", () => {
 
     it("refuses a country without an open register", async () => {
       await expectRefused("get_energy_certificates", { reference: "R", country: "DE" });
+    });
+  });
+
+  describe("get_declared_crops", () => {
+    const parcel = { reference: "41024A10800018", country: "ES" };
+
+    it("gives every crop with its hectares inside the parcel", async () => {
+      const { body, url } = await answer("get_declared_crops", parcel, PARCEL_CROPS);
+
+      expect(url.pathname).toBe("/v1/parcels/41024A10800018/declared-crops");
+      expect(Object.fromEntries(url.searchParams)).toEqual({ country: "ES", lang: "en" });
+      expect(body).toMatchObject({
+        area_m2: 264010, status: "declared", declared_share_pct: 100, main_crop: "Sunflower", notice: CREDITS.notice,
+      });
+      expect(body.crops).toEqual([{
+        crop: "Sunflower", group: "sunflower", code: "33", official_name: "GIRASOL", year: 2025, area_ha: 26.3981,
+        share_pct: 100, irrigated: false, sigpac: ["41:24:0:0:108:18:1"],
+      }]);
+    });
+
+    it("lists fifteen crops and counts the rest", async () => {
+      const crops = repeat(PARCEL_CROPS.crops[0], 18);
+
+      const { body } = await answer("get_declared_crops", parcel, { ...PARCEL_CROPS, crops });
+
+      expect(body.crops).toHaveLength(15);
+      expect(body.crops_left_out).toBe(3);
+    });
+
+    it("says that nothing was declared", async () => {
+      const empty = { ...PARCEL_CROPS, status: "notDeclared", declaredShare: 0, mainCrop: undefined, crops: [] };
+
+      const { body } = await answer("get_declared_crops", parcel, empty);
+
+      expect(body).toMatchObject({ status: "notDeclared", declared_share_pct: 0, crops: [] });
+      expect(body.main_crop).toBeUndefined();
+    });
+
+    it("refuses a country that does not publish its crops", async () => {
+      await expectRefused("get_declared_crops", { reference: "R", country: "IT" });
     });
   });
 

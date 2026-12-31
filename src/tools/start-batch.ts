@@ -65,7 +65,7 @@ export function registerStartBatch(server: McpServer, client: CatastroGPSClient)
           .optional()
           .describe(
             "What to read of each parcel. Default parcel (position, area, use, address). grid, crop-history, " +
-              "building-permits, eudr and companies need the Growth plan",
+              "declared-crops, building-permits, eudr and companies need the Growth plan",
           ),
         country: z
           .enum(BATCH_COUNTRIES)

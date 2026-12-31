@@ -25,6 +25,8 @@ const NEW_CALLS: NewCall[] = [
   ["getLandValue by point", (c) => c.getLandValue(POINT), "/v1/search/land-value", POINT_PARAMS],
   ["getCropHistory", (c) => c.getCropHistory("R", { country: "FR", from: 2020, to: 2025, lang: "fr" }),
     "/v1/parcels/R/crop-history", { country: "FR", from: "2020", to: "2025", lang: "fr" }],
+  ["getDeclaredCrops", (c) => c.getDeclaredCrops("A/1", { country: "AT", lang: "es" }),
+    "/v1/parcels/A%2F1/declared-crops", { country: "AT", lang: "es" }],
   ["getWeather by reference", (c) => c.getWeather({ reference: "R" }, { date: "2025-07-03" }),
     "/v1/parcels/R/weather", { date: "2025-07-03" }],
   ["getWeather by point", (c) => c.getWeather(POINT, { from: "2025-07-01", to: "2025-07-31" }),

@@ -165,6 +165,20 @@ export const CROP_HISTORY = {
   ...CREDITS,
 };
 
+export const PARCEL_CROPS = {
+  reference: "41024A10800018",
+  country: "ES",
+  surface: 264010,
+  status: "declared",
+  declaredShare: 100,
+  mainCrop: { group: "sunflower", name: "Sunflower" },
+  crops: [{
+    group: "sunflower", name: "Sunflower", code: "33", officialName: "GIRASOL", year: 2025, areaHa: 26.3981, share: 100,
+    irrigated: false, sigpac: ["41:24:0:0:108:18:1"],
+  }],
+  ...CREDITS,
+};
+
 export const WEATHER_DAY = {
   reference: "12050102300744",
   country: "DE",
