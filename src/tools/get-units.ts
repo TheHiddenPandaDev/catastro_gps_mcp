@@ -1,8 +1,12 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CatastroGPSClient } from "../client/catastrogps-api.js";
-import { UNITS_COUNTRIES, type Construction, type Unit } from "../types/index.js";
+import { UNITS_COUNTRIES, type Construction, type Unit, type UnitPart } from "../types/index.js";
 import { compact, handleToolError, jsonResult, readOnlyTool } from "./shared.js";
+
+function part(item: UnitPart) {
+  return compact({ use: item.use, floor: item.floor, door: item.door, area_m2: item.area });
+}
 
 function unit(item: Unit) {
   return compact({
@@ -12,6 +16,9 @@ function unit(item: Unit) {
     door: item.door,
     use: item.use,
     area_m2: item.area,
+    private_area_m2: item.privateArea,
+    common_area_m2: item.commonArea,
+    parts: item.parts?.map(part),
     participation_pct: item.ownershipShare,
     year: item.yearBuilt,
     description: item.description,
@@ -36,7 +43,9 @@ export function registerGetUnits(server: McpServer, client: CatastroGPSClient): 
       ...readOnlyTool("Get Units of a Building (Spain)"),
       description:
         "Every unit (dwelling, shop, garage, storage) of a Spanish building (finca), up to 200 per page, " +
-        "with stair, floor, door, use, area, participation coefficient and year. Spain only: ES (14-character " +
+        "with stair, floor, door, use, area, participation coefficient and year. In ES the area is also split " +
+        "into private_area_m2 and common_area_m2, with parts by use (dwelling, garage, storage). " +
+        "Spain only: ES (14-character " +
         "finca reference, e.g. from search_address), PV (Basque Country) and NA (Navarre) with the foral " +
         "reference of any unit or the finca key; the foral data carry no participation coefficient. When " +
         "truncated is true, call again with cursor = next_cursor. Costs one quota unit per unit served " +

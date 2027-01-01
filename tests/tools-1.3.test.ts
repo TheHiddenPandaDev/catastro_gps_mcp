@@ -30,7 +30,8 @@ describe("tools added or widened in 1.3", () => {
           propertyUnitCount: 312,
           units: [{
             reference: "0745901TG4304N0002KH", staircase: "1", floor: "02", door: "B", use: "Residencial",
-            area: 92, description: "VIVIENDA", ownershipShare: 0.31, yearBuilt: 1975,
+            area: 92, privateArea: 78, commonArea: 14, description: "VIVIENDA", ownershipShare: 0.31, yearBuilt: 1975,
+            parts: [{ use: "Vivienda", floor: "02", door: "B", area: 70 }, { use: "Almacén", floor: "-1", door: "", area: 8 }],
           }],
           constructions: [{ staircase: "", floor: "-1", door: "", use: "Almacen", area: 40, description: "TRASTERO" }],
           truncated: true,
@@ -48,7 +49,11 @@ describe("tools added or widened in 1.3", () => {
         reference: "0745901TG4304N",
         total_units_in_finca: 312,
         units_in_page: 1,
-        units: [{ reference: "0745901TG4304N0002KH", stair: "1", floor: "02", door: "B", area_m2: 92, participation_pct: 0.31, year: 1975 }],
+        units: [{
+          reference: "0745901TG4304N0002KH", stair: "1", floor: "02", door: "B", area_m2: 92,
+          private_area_m2: 78, common_area_m2: 14, participation_pct: 0.31, year: 1975,
+          parts: [{ use: "Vivienda", floor: "02", door: "B", area_m2: 70 }, { use: "Almacén", floor: "-1", area_m2: 8 }],
+        }],
         constructions: [{ floor: "-1", use: "Almacen", area_m2: 40 }],
         truncated: true,
         next_cursor: "0745901TG4304N0002KH",

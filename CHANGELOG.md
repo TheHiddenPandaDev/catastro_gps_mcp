@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.8.1 (2027-01-01)
+
+- `get_units` splits the area of each Spanish unit: `private_area_m2`, `common_area_m2` and `parts` with the area by use (dwelling, garage,
+  storage). Not in the Basque Country and Navarre, whose open data do not carry it.
+
 ## 2.8.0 (2026-12-31)
 
 - New `get_declared_crops`, from the Growth plan: what is grown on one parcel, as farmers declared it in the last published year, with the

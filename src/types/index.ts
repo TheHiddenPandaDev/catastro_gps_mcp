@@ -339,6 +339,13 @@ export interface RisksAtAddress {
   attribution: string;
 }
 
+export interface UnitPart {
+  use?: string;
+  floor?: string;
+  door?: string;
+  area?: number;
+}
+
 export interface Unit {
   reference: string;
   staircase?: string;
@@ -346,6 +353,9 @@ export interface Unit {
   door?: string;
   use?: string;
   area?: number;
+  privateArea?: number;
+  commonArea?: number;
+  parts?: UnitPart[];
   description?: string;
   ownershipShare?: number;
   yearBuilt?: number;
